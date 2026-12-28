@@ -76,6 +76,17 @@ test "scheduler: a finished background job is reaped" {
     assert !out.contains("zombie")
 }
 
+test "scheduler: a background spinner does not delay typed commands" {
+    let k = Kernel.boot()
+    k.input.push("spin &")
+    assert !Kernel.run(mut k, 1000000)
+    assert k.hungry
+    assert k.ticks < 2000
+    k.input.push("echo next")
+    assert !Kernel.run(mut k, 1000000)
+    assert k.out.contains("next\n")
+}
+
 test "shell: help lists the programs" {
     assert session("help").contains("programs: echo cat")
 }

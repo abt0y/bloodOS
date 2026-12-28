@@ -43,6 +43,7 @@ pub struct Kernel {
     out: str = ""
     ticks: u64 = 0
     blocks: u64 = 0
+    hungry: bool = false
 }
 
 /// Boots the VFS and starts `sh` as pid 1.
@@ -124,6 +125,7 @@ priv fn do_read(mut k: Kernel, p: u64, fd: u64) -> Option<Reply> {
             return .Some(Reply { data: "$line\n" })
         }
         if k.eof { return .Some(Reply { eof: true }) }
+        k.hungry = true
         return .None
     }
     if f.kind == 2 {
@@ -275,10 +277,16 @@ priv fn slice(mut k: Kernel, p: u64) -> bool {
     false
 }
 
-/// Round-robin until the shell exits or nothing can move (console input wanted).
+/// Rounds that background jobs still get while a process waits for typing.
+const GRACE: u64 = 200
+
+/// Round-robin until the shell exits, nothing can move, or console input is wanted.
+/// False with `hungry` unset means `max_ticks` ran out in this call.
 pub fn Kernel.run(mut k: Kernel, max_ticks: u64) -> bool {
-    loop (round: u64 = 0) {
+    let start = k.ticks
+    loop (waited: u64 = 0) {
         let moved = false
+        k.hungry = false
         let n = k.procs.len()
         for p in 0u64..n {
             if k.procs[0].state == .Zombie { return true }
@@ -287,7 +295,9 @@ pub fn Kernel.run(mut k: Kernel, max_ticks: u64) -> bool {
                 k.ticks += 1
             }
         }
-        if !moved || k.ticks >= max_ticks { break false }
-        continue(round + 1)
+        if !moved || k.ticks - start >= max_ticks || waited >= GRACE { break false }
+        let next: u64 = 0
+        if k.hungry { next = waited + 1 }
+        continue(next)
     }
 }
