@@ -1,0 +1,271 @@
+namespace hostos
+
+pub struct Stage {
+    argv: Vec<str> = []
+    infile: str = ""
+    outfile: str = ""
+    append: bool = false
+}
+
+/// Shell registers. One pipeline is launched one syscall at a time.
+pub struct Shell {
+    stages: Vec<Stage> = []
+    background: bool = false
+    i: u64 = 0
+    in_fd: u64 = 0
+    out_fd: u64 = 1
+    next_in: u64 = 0
+    pids: Vec<u64> = []
+    waited: u64 = 0
+    status: u64 = 0
+}
+
+pub const PROMPT: u64 = 0
+const READ: u64 = 1
+const PARSE: u64 = 2
+const BEGIN: u64 = 3
+const PIPED: u64 = 4
+const OPEN_IN: u64 = 5
+const IN_DONE: u64 = 6
+const OPEN_OUT: u64 = 7
+const OUT_DONE: u64 = 8
+const SPAWNED: u64 = 9
+const CLOSED_IN: u64 = 10
+const CLOSED_OUT: u64 = 11
+const WAITING: u64 = 12
+const BUILTIN: u64 = 13
+const PRINTED: u64 = 14
+
+/// Splits a line into words; `|`, `<`, `>`, `>>`, `&` stand alone and "..." quotes.
+pub fn tokens(line: str) -> Vec<str> {
+    let out: Vec<str> = []
+    let word: str = ""
+    let quoted = false
+    let prev_gt = false
+    for c in line.chars() {
+        let was_gt = prev_gt
+        prev_gt = false
+        let ch: str = ""
+        std.text.push_char(mut ch, c)
+        if c == '"' {
+            quoted = !quoted
+        } else if quoted {
+            word.push(ch)
+        } else if c == ' ' || c == '|' || c == '<' || c == '>' || c == '&' {
+            if word != "" {
+                out.push(word.clone())
+                word = ""
+            }
+            if c == '>' && was_gt {
+                out.truncate(out.len() - 1)
+                out.push(">>")
+            } else if c != ' ' {
+                out.push(ch.clone())
+                prev_gt = c == '>'
+            }
+        } else {
+            word.push(ch)
+        }
+    }
+    if word != "" { out.push(move word) }
+    out
+}
+
+priv fn parse(mut sh: Shell, words: Vec<str>) -> bool {
+    sh.stages = []
+    sh.background = false
+    let cur: Stage = .{}
+    let redirect: str = ""
+    for w in words {
+        if redirect != "" {
+            if redirect == "<" {
+                cur.infile = w.clone()
+            } else {
+                cur.outfile = w.clone()
+                cur.append = redirect == ">>"
+            }
+            redirect = ""
+        } else if w == "<" || w == ">" || w == ">>" {
+            redirect = w.clone()
+        } else if w == "&" {
+            sh.background = true
+        } else if w == "|" {
+            if cur.argv.is_empty() { return false }
+            sh.stages.push(std.mem.replace(mut cur, .{}))
+        } else {
+            cur.argv.push(w.clone())
+        }
+    }
+    if cur.argv.is_empty() || redirect != "" { return false }
+    sh.stages.push(move cur)
+    // `<` only on the first stage, `>` only on the last
+    for i in 0u64..sh.stages.len() {
+        if i > 0 && sh.stages[i].infile != "" { return false }
+        if i + 1 < sh.stages.len() && sh.stages[i].outfile != "" { return false }
+    }
+    true
+}
+
+priv fn print(mut u: User, data: str) -> Syscall {
+    u.pc = PRINTED
+    .Write { fd: 1, data: data.clone() }
+}
+
+pub fn shell_step(mut u: User, r: Reply) -> Syscall {
+    loop (spin: u64 = 0) {
+        if u.pc == PROMPT {
+            u.pc = READ
+            return .Write { fd: 1, data: "hostos$$ " }
+        }
+        if u.pc == PRINTED {
+            u.pc = PROMPT
+            continue(spin + 1)
+        }
+        if u.pc == READ {
+            u.pc = PARSE
+            return .Read { fd: 0 }
+        }
+        if u.pc == PARSE {
+            if r.eof { return .Exit { code: u.sh.status } }
+            u.acc = r.data.trim().clone()
+            let words = tokens(u.acc)
+            if words.is_empty() {
+                u.pc = PROMPT
+                continue(spin + 1)
+            }
+            if words[0] == "exit" { return .Exit { code: u.sh.status } }
+            if words[0] == "cd" {
+                u.pc = BUILTIN
+                let path: str = "/"
+                if words.len() > 1 { path = words[1].clone() }
+                return .Chdir { path: move path }
+            }
+            if words[0] == "pwd" {
+                u.pc = BUILTIN
+                return .Cwd
+            }
+            if words[0] == "help" {
+                return print(mut u, "builtins: help cd pwd status exit\nprograms: echo cat wc grep upper head yes spin ps ls mkdir rm kill true false\nsyntax:   a | b   < file   > file   >> file   cmd &   \"quoted words\"\n")
+            }
+            if words[0] == "status" {
+                let s = u.sh.status
+                return print(mut u, "$s\n")
+            }
+            if !parse(mut u.sh, words) {
+                u.sh.status = 2
+                return print(mut u, "sh: syntax error\n")
+            }
+            u.sh.i = 0
+            u.sh.pids = []
+            u.sh.waited = 0
+            u.sh.next_in = 0
+            u.pc = BEGIN
+            continue(spin + 1)
+        }
+        if u.pc == BUILTIN {
+            u.sh.status = 0
+            if !r.ok {
+                u.sh.status = 1
+                return print(mut u, "sh: no such directory\n")
+            }
+            if r.data != "" {
+                let d = r.data.clone()
+                return print(mut u, "$d\n")
+            }
+            u.pc = PROMPT
+            continue(spin + 1)
+        }
+        if u.pc == BEGIN {
+            u.sh.in_fd = u.sh.next_in
+            u.sh.out_fd = 1
+            u.sh.next_in = 0
+            if u.sh.i + 1 < u.sh.stages.len() {
+                u.pc = PIPED
+                return .Pipe
+            }
+            u.pc = OPEN_IN
+            continue(spin + 1)
+        }
+        if u.pc == PIPED {
+            u.sh.next_in = r.num
+            u.sh.out_fd = r.num2
+            u.pc = OPEN_IN
+            continue(spin + 1)
+        }
+        if u.pc == OPEN_IN {
+            let i = u.sh.i
+            if u.sh.stages[i].infile != "" {
+                u.pc = IN_DONE
+                return .Open { path: u.sh.stages[i].infile.clone(), mode: R }
+            }
+            u.pc = OPEN_OUT
+            continue(spin + 1)
+        }
+        if u.pc == IN_DONE {
+            if r.ok {
+                u.sh.in_fd = r.num
+            } else {
+                let i = u.sh.i
+                u.sh.stages[i].argv = ["error", "cannot open input"]
+                u.sh.stages[i].outfile = ""
+            }
+            u.pc = OPEN_OUT
+            continue(spin + 1)
+        }
+        if u.pc == OPEN_OUT {
+            let i = u.sh.i
+            if u.sh.stages[i].outfile != "" {
+                u.pc = OUT_DONE
+                let mode: u64 = W
+                if u.sh.stages[i].append { mode = APPEND }
+                return .Open { path: u.sh.stages[i].outfile.clone(), mode }
+            }
+            u.pc = SPAWNED
+            return .Spawn { argv: u.sh.stages[i].argv.clone(), stdin: u.sh.in_fd, stdout: u.sh.out_fd, detached: u.sh.background }
+        }
+        if u.pc == OUT_DONE {
+            u.pc = SPAWNED
+            let i = u.sh.i
+            if r.ok {
+                u.sh.out_fd = r.num
+            } else {
+                u.sh.stages[i].argv = ["error", "cannot open output"]
+            }
+            return .Spawn { argv: u.sh.stages[i].argv.clone(), stdin: u.sh.in_fd, stdout: u.sh.out_fd, detached: u.sh.background }
+        }
+        if u.pc == SPAWNED {
+            u.sh.pids.push(r.num)
+            u.pc = CLOSED_IN
+            if u.sh.in_fd != 0 { return .Close { fd: u.sh.in_fd } }
+            continue(spin + 1)
+        }
+        if u.pc == CLOSED_IN {
+            u.pc = CLOSED_OUT
+            if u.sh.out_fd != 1 { return .Close { fd: u.sh.out_fd } }
+            continue(spin + 1)
+        }
+        if u.pc == CLOSED_OUT {
+            u.sh.i += 1
+            if u.sh.i < u.sh.stages.len() {
+                u.pc = BEGIN
+                continue(spin + 1)
+            }
+            if u.sh.background {
+                let last = u.sh.pids[u.sh.pids.len() - 1]
+                return print(mut u, "[bg] $last\n")
+            }
+            u.pc = WAITING
+            return .Wait { pid: u.sh.pids[0] }
+        }
+        if u.pc == WAITING {
+            u.sh.status = r.num
+            u.sh.waited += 1
+            if u.sh.waited < u.sh.pids.len() {
+                return .Wait { pid: u.sh.pids[u.sh.waited] }
+            }
+            u.pc = PROMPT
+            continue(spin + 1)
+        }
+        break .Exit { code: 70 }
+    }
+}

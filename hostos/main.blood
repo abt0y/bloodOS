@@ -1,0 +1,41 @@
+namespace hostos
+
+pub fn main() -> u8 needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError, std.Malformed } {
+    let k = Kernel.boot()
+    let args = std.os.args()
+    k.echo = !args.is_empty() && args[0] == "-x"
+    let buf = std.bytes.Bytes.new()
+    let partial: str = ""
+    loop (turn: u64 = 0) {
+        let done = Kernel.run(mut k, 1000000)
+        std.sys.Stdio.write_out(k.out)?
+        k.out = ""
+        if done { break () }
+        if k.eof && k.taken >= k.input.len() {
+            std.sys.Stdio.eprintln("kernel: deadlock or tick limit")
+            break ()
+        }
+        buf.clear()
+        let got = std.sys.Stdio.read_in(mut buf)?
+        if got == 0 {
+            if partial != "" {
+                k.input.push(partial.clone())
+                partial = ""
+            }
+            k.eof = true
+        } else {
+            partial.push(buf.to_str()?)
+            let pieces = partial.split("\n")
+            for i in 0u64..pieces.len() - 1 {
+                k.input.push(pieces[i].clone())
+            }
+            partial = pieces[pieces.len() - 1].clone()
+        }
+        continue(turn + 1)
+    }
+    let ticks = k.ticks
+    let blocks = k.blocks
+    let procs = k.procs.len()
+    std.sys.Stdio.eprintln("\nkernel: halted procs=$procs ticks=$ticks blocks=$blocks")
+    (k.procs[0].code).to_u8()
+}

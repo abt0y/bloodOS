@@ -1,0 +1,32 @@
+/// A probe written against the skill's canonical style: no trailing semicolons,
+/// `.Some`/`.None`, string interpolation, `loop` with `continue(..)`, `??` defaults.
+namespace blood_demo.probe
+
+@derive(Copy, std.Eq)
+pub struct Span { lo: u64, hi: u64 }
+
+priv fn width(s: Span) -> u64 { s.hi - s.lo }
+
+priv fn nth_or(v: Vec<u64>, i: u64, d: u64) -> u64 { v.get(i) ?? d }
+
+priv fn total(n: u64) -> u64 {
+    loop (i: u64 = 0, acc: u64 = 0) {
+        if i > n { break acc } else { continue(i + 1, acc + i) }
+    }
+}
+
+priv fn describe(s: Span) -> str { "span ${s.lo}..${s.hi} is ${width(s)} wide" }
+
+test "spans compare and print" {
+    let s = Span { lo: 2, hi: 5 }
+    assert s == Span { lo: 2, hi: 5 }
+    assert width(s) == 3
+    assert describe(s) == "span 2..5 is 3 wide"
+}
+
+test "defaults and loops" {
+    let xs: Vec<u64> = [10, 20]
+    assert nth_or(xs, 1, 99) == 20
+    assert nth_or(xs, 9, 99) == 99
+    assert total(4) == 10
+}

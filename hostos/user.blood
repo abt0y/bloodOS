@@ -1,0 +1,200 @@
+namespace hostos
+
+/// A process image: program name, arguments and registers.
+pub struct User {
+    argv: Vec<str>
+    pc: u64 = 0
+    n: u64 = 0
+    lines: u64 = 0
+    words: u64 = 0
+    bytes: u64 = 0
+    acc: str = ""
+    sh: Shell = .{}
+}
+
+priv fn args_joined(u: User) -> str {
+    let out: str = ""
+    for i in 1u64..u.argv.len() {
+        if i > 1 { out.push(" ") }
+        out.push(u.argv[i])
+    }
+    out
+}
+
+priv fn exit(code: u64) -> Syscall { .Exit { code } }
+
+priv fn say(data: str) -> Syscall { .Write { fd: 1, data: data.clone() } }
+
+priv fn complain(mut u: User, msg: str) -> Syscall {
+    u.pc = 99
+    let name = u.argv[0].clone()
+    .Write { fd: 2, data: "$name: $msg\n" }
+}
+
+priv fn arg_or(u: User, i: u64, d: str) -> str {
+    if i < u.argv.len() { u.argv[i].clone() } else { d.clone() }
+}
+
+/// Filters read stdin, or the file named in argv[at] when there is one.
+priv fn filter_input(mut u: User, r: Reply, at: u64) -> Option<Syscall> {
+    if u.pc == 0 {
+        if at < u.argv.len() {
+            u.pc = 1
+            return .Some(.Open { path: u.argv[at].clone(), mode: R })
+        }
+        u.pc = 2
+        u.n = 0
+        return .Some(.Read { fd: 0 })
+    }
+    if u.pc == 1 {
+        if !r.ok { return .Some(complain(mut u, "no such file")) }
+        u.pc = 2
+        u.n = r.num
+        return .Some(.Read { fd: u.n })
+    }
+    .None
+}
+
+pub fn step(mut u: User, r: Reply) -> Syscall {
+    if u.pc == 99 { return exit(1) }
+    let prog = u.argv[0].clone()
+    if prog == "sh" { return shell_step(mut u, r) }
+    if prog == "true" { return exit(0) }
+    if prog == "false" { return exit(1) }
+    if prog == "spin" { return .Yield }
+    if prog == "error" { return complain(mut u, arg_or(u, 1, "failed")) }
+    if prog == "yes" {
+        if u.pc == 1 && !r.ok { return exit(1) }
+        u.pc = 1
+        return say("y\n")
+    }
+    if prog == "echo" {
+        if u.pc == 0 {
+            u.pc = 1
+            let text = args_joined(u)
+            return say("$text\n")
+        }
+        return exit(0)
+    }
+    if prog == "ps" {
+        if u.pc == 0 {
+            u.pc = 1
+            return .Ps
+        }
+        if u.pc == 1 {
+            u.pc = 2
+            return say(r.data)
+        }
+        return exit(0)
+    }
+    if prog == "ls" {
+        if u.pc == 0 {
+            u.pc = 1
+            return .List { path: arg_or(u, 1, ".") }
+        }
+        if u.pc == 1 {
+            if !r.ok { return complain(mut u, "no such directory") }
+            u.pc = 2
+            return say(r.data)
+        }
+        return exit(0)
+    }
+    if prog == "mkdir" || prog == "rm" || prog == "kill" {
+        if u.pc == 0 {
+            if u.argv.len() < 2 { return complain(mut u, "missing operand") }
+            u.pc = 1
+            if prog == "mkdir" { return .Mkdir { path: u.argv[1].clone() } }
+            if prog == "rm" { return .Unlink { path: u.argv[1].clone() } }
+            let pid = std.num.parse_u64(u.argv[1]) ?? 0
+            return .Kill { pid }
+        }
+        if !r.ok { return complain(mut u, "failed") }
+        return exit(0)
+    }
+    if prog == "cat" || prog == "upper" || prog == "wc" || prog == "grep" || prog == "head" {
+        return filter_step(mut u, r)
+    }
+    complain(mut u, "command not found")
+}
+
+priv fn filter_step(mut u: User, r: Reply) -> Syscall {
+    let prog = u.argv[0].clone()
+    let at: u64 = 1
+    if prog == "grep" || prog == "head" { at = 2 }
+    // cat walks every file operand; u.words counts the ones already copied
+    if prog == "cat" { at = 1 + u.words }
+    if prog == "grep" && u.argv.len() < 2 { return complain(mut u, "missing pattern") }
+    if filter_input(mut u, r, at) is .Some(call) { return move call }
+    if u.pc == 3 {
+        u.pc = 2
+        return .Read { fd: u.n }
+    }
+    if u.pc == 4 { return exit(u.lines) }
+    if r.eof {
+        if prog == "cat" && at + 1 < u.argv.len() {
+            u.words += 1
+            u.pc = 0
+            return .Close { fd: u.n }
+        }
+        u.pc = 4
+        if prog == "wc" {
+            let l = u.lines
+            let w = u.words
+            let b = u.bytes
+            u.lines = 0
+            return say("$l $w $b\n")
+        }
+        if prog == "grep" {
+            let code: u64 = 1
+            if u.words > 0 { code = 0 }
+            return exit(code)
+        }
+        return exit(0)
+    }
+    if prog == "wc" {
+        u.bytes += r.data.len()
+        for i in 0u64..r.data.len() {
+            if r.data.byte(i) == '\n' { u.lines += 1 }
+        }
+        for line in r.data.split("\n") {
+            for word in line.split(" ") {
+                if word != "" { u.words += 1 }
+            }
+        }
+        return .Read { fd: u.n }
+    }
+    let out: str = ""
+    if prog == "cat" {
+        out = r.data.clone()
+    } else if prog == "upper" {
+        let b = std.bytes.of_str(r.data)
+        for i in 0u64..b.len() {
+            if b[i] >= 'a' && b[i] <= 'z' { b[i] = b[i] - 32 }
+        }
+        out = std.text.from_utf8(b) ?? ""
+    } else if prog == "grep" {
+        for line in r.data.split("\n") {
+            if line != "" && line.contains(u.argv[1]) {
+                u.words += 1
+                out.push(line)
+                out.push("\n")
+            }
+        }
+    } else {
+        let limit = std.num.parse_u64(arg_or(u, 1, "10")) ?? 10
+        for line in r.data.split("\n") {
+            if line != "" && u.bytes < limit {
+                u.bytes += 1
+                out.push(line)
+                out.push("\n")
+            }
+        }
+        if u.bytes >= limit {
+            u.pc = 4
+            u.lines = 0
+            return say(out)
+        }
+    }
+    u.pc = 3
+    say(out)
+}

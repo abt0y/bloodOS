@@ -1,0 +1,5 @@
+Package {
+    name: "hostos"
+    version: "0.1.0"
+    entry: "hostos.main"
+}

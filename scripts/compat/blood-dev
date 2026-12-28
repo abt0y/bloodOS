@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs the toolchain under QEMU for CPUs older than x86-64-v3.
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec qemu-x86_64 -cpu max "$here/../../.blood/toolchains/v0.0.23/blood-dev" "$@"

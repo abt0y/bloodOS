@@ -1,0 +1,25 @@
+namespace trial
+
+@derive(Copy, std.Eq, Show)
+pub struct Zero {}
+
+pub fn checked_recip_scaled(n: u64) -> Result<u64, Zero> {
+    if n == 0 { .Err(Zero {}) } else { .Ok(1000 / n) }
+}
+
+pub fn main() -> () needs { std.sys.Stdio } fails { Zero, std.sys.IoError } {
+    let q = checked_recip_scaled(8)?
+    std.sys.Stdio.write_out("1000/8 = $q\n")?
+    let p = shift(Point { x: 1, y: 2 }, 1)
+    let v = squares(5)
+    let third = at_or(v, 3, 99)
+    let evens = sum_even(10)
+    std.sys.Stdio.write_out("point=$p third=$third evens=$evens\n")?
+}
+
+test "Result ok and err, and ? propagation" {
+    assert checked_recip_scaled(8)? == 125
+    assert checked_recip_scaled(0).is_err()
+    let caught = try { checked_recip_scaled(0)? } catch { Zero { .. } => 7 }
+    assert caught == 7
+}

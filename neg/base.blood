@@ -1,0 +1,8 @@
+namespace neg
+
+@derive(Copy, Show)
+pub struct Bad { n: u64 }
+
+pub fn risky(n: u64) -> u64 fails { Bad } {
+    if n > 10 { fail Bad { n } } else { n }
+}

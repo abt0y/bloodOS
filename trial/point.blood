@@ -1,0 +1,13 @@
+namespace trial
+
+@derive(Copy, std.Eq, Show)
+pub struct Point { x: i64, y: i64 }
+
+pub fn shift(p: Point, dx: i64) -> Point { Point { x: p.x + dx, y: p.y } }
+
+test "derived Eq compares structs" {
+    let a = Point { x: 1, y: 2 }
+    assert a == Point { x: 1, y: 2 }
+    assert a != shift(a, 1)
+    assert shift(a, 1) == Point { x: 2, y: 2 }
+}

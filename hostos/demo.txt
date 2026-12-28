@@ -1,0 +1,13 @@
+help
+mkdir /home
+cd /home
+echo "hello hosted world" > a.txt
+echo second line >> a.txt
+cat a.txt | grep second | upper
+cat a.txt a.txt | wc
+yes | head 3
+spin &
+ps
+kill 12
+ps
+exit

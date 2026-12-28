@@ -1,0 +1,19 @@
+namespace trial
+
+pub fn squares(n: u64) -> Vec<u64> {
+    let out: Vec<u64> = []
+    for i in 0u64..n {
+        out.push(i * i)
+    }
+    out
+}
+
+pub fn at_or(v: Vec<u64>, i: u64, fallback: u64) -> u64 { v.get(i) ?? fallback }
+
+test "Vec build, get with default, length" {
+    let v = squares(5)
+    assert v.len() == 5
+    assert at_or(v, 3, 99) == 9
+    assert at_or(v, 5, 99) == 99
+    assert squares(0).len() == 0
+}

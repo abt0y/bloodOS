@@ -1,0 +1,90 @@
+namespace hostos
+
+pub struct Inode {
+    name: str
+    parent: u64
+    dir: bool
+    live: bool = true
+    data: str = ""
+}
+
+pub struct Vfs { nodes: Vec<Inode> }
+
+pub fn Vfs.boot() -> Vfs {
+    let nodes: Vec<Inode> = []
+    nodes.push(Inode { name: "", parent: 0, dir: true })
+    Vfs { nodes }
+}
+
+priv fn child(fs: Vfs, dir: u64, name: str) -> Option<u64> {
+    for i in 1u64..fs.nodes.len() {
+        if fs.nodes[i].live && fs.nodes[i].parent == dir && fs.nodes[i].name == name { return .Some(i) }
+    }
+    .None
+}
+
+pub fn Vfs.resolve(fs: Vfs, cwd: u64, path: str) -> Option<u64> {
+    let at: u64 = cwd
+    if path.starts_with("/") { at = 0 }
+    for part in path.split("/") {
+        if part == "" || part == "." { continue }
+        if part == ".." {
+            at = fs.nodes[at].parent
+            continue
+        }
+        if !fs.nodes[at].dir { return .None }
+        let .Some(next) = child(fs, at, part) else { return .None }
+        at = next
+    }
+    .Some(at)
+}
+
+/// Creates the last component of `path`; its directory must exist.
+pub fn Vfs.create(mut fs: Vfs, cwd: u64, path: str, dir: bool) -> Option<u64> {
+    if Vfs.resolve(fs, cwd, path).is_some() { return .None }
+    let parts = path.split("/")
+    let base: str = ""
+    let parent: str = "."
+    if path.starts_with("/") { parent = "/" }
+    for i in 0u64..parts.len() {
+        if i + 1 == parts.len() {
+            base = parts[i].clone()
+        } else if parts[i] != "" {
+            parent.push("/")
+            parent.push(parts[i])
+        }
+    }
+    if base == "" || base == "." || base == ".." { return .None }
+    let .Some(p) = Vfs.resolve(fs, cwd, parent) else { return .None }
+    if !fs.nodes[p].dir { return .None }
+    fs.nodes.push(Inode { name: move base, parent: p, dir })
+    .Some(fs.nodes.len() - 1)
+}
+
+pub fn Vfs.unlink(mut fs: Vfs, ino: u64) -> bool {
+    if ino == 0 { return false }
+    for i in 1u64..fs.nodes.len() {
+        if fs.nodes[i].live && fs.nodes[i].parent == ino { return false }
+    }
+    fs.nodes[ino].live = false
+    true
+}
+
+pub fn Vfs.list(fs: Vfs, ino: u64) -> str {
+    let out: str = ""
+    for i in 1u64..fs.nodes.len() {
+        if fs.nodes[i].live && fs.nodes[i].parent == ino {
+            out.push(fs.nodes[i].name)
+            if fs.nodes[i].dir { out.push("/") }
+            out.push("\n")
+        }
+    }
+    out
+}
+
+pub fn Vfs.path_of(fs: Vfs, ino: u64) -> str {
+    if ino == 0 { return "/" }
+    let up = Vfs.path_of(fs, fs.nodes[ino].parent)
+    let name = fs.nodes[ino].name.clone()
+    if up == "/" { "/$name" } else { "$up/$name" }
+}

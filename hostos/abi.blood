@@ -1,0 +1,33 @@
+namespace hostos
+
+/// The only way a process talks to the kernel.
+pub enum Syscall {
+    Yield
+    Exit { code: u64 }
+    Read { fd: u64 }
+    Write { fd: u64, data: str }
+    Open { path: str, mode: u64 }
+    Close { fd: u64 }
+    Pipe
+    Spawn { argv: Vec<str>, stdin: u64, stdout: u64, detached: bool }
+    Wait { pid: u64 }
+    Kill { pid: u64 }
+    Mkdir { path: str }
+    Unlink { path: str }
+    List { path: str }
+    Chdir { path: str }
+    Cwd
+    Ps
+}
+
+pub struct Reply {
+    ok: bool = true
+    num: u64 = 0
+    num2: u64 = 0
+    eof: bool = false
+    data: str = ""
+}
+
+pub const R: u64 = 0
+pub const W: u64 = 1
+pub const APPEND: u64 = 2

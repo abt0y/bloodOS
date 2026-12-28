@@ -1,0 +1,999 @@
+# api-diff: 82 removed, 161 changed, 588 added
+
+## Removed (82)
+- const kmeans.TILE_ROWS: u64 = 32
+- const math.tex.MAX_VERT_VARIANTS: u64 = 256
+- const std.draw.MAX_STR_LEN: u64 = 32u64
+- const std.tape.PROP_SLOT_BYTES: u64 = 64u64
+- const std.tape.PROP_SLOT_FLAG_ZERO_PROBE: u8 = 1u8
+- const std.tape.PROP_SLOT_KIND_ACTIVE: u8 = 1u8
+- const std.tape.PROP_SLOT_KIND_DONE: u8 = 2u8
+- const std.tape.PROP_SLOT_MAGIC: u64 = 0x544f_4c53_5044_4c42u64
+- const std.tape.PROP_SLOT_VERSION: u32 = 1u32
+- const verify.SC_OBJ: u64 = 0x7FFF_FFFF_FFFF_FFFFu64
+- enum http.ScanStop { HtmlText, FieldValue, Token, Target, Uri }
+- enum std.tape.PropSlotKind { Active, Done }
+- enum verify.ConcAccess { Read, Write, Rmw, Park, Wake, Fence, Fork, Join }
+- enum verify.ConcRunEnd { Ok, Failed { tag: str, message: str }, StepLimit }
+- enum verify.ConcVerdict { Proved { schedules: u64, steps: u64 }, Bounded { schedules: u64, steps: u64 }, Failed { failure: ConcFailure } }
+- enum verify.RelayStatus { Ok, Cycle { a: u16, b: u16, steps_without_progress: u64 }, WakeStorm { wakes: u64 } }
+- fn http.HtmlBuf.attr(mut b: http.HtmlBuf, name: str, value: str) -> bool
+- fn http.HtmlBuf.attr_url(mut b: http.HtmlBuf, name: str, value: str) -> bool
+- fn http.HtmlBuf.close(mut b: http.HtmlBuf, tag: str)
+- fn http.HtmlBuf.elem(mut b: http.HtmlBuf, tag: str, attrs: [(str, str)], text: str)
+- fn http.HtmlBuf.finish(move b: http.HtmlBuf) -> http.SafeHtml
+- fn http.HtmlBuf.i64(mut b: http.HtmlBuf, n: i64)
+- fn http.HtmlBuf.new() -> http.HtmlBuf
+- fn http.HtmlBuf.open(mut b: http.HtmlBuf, tag: str, attrs: [(str, str)])
+- fn http.HtmlBuf.raw(mut b: http.HtmlBuf, s: str)
+- fn http.HtmlBuf.safe(mut b: http.HtmlBuf, h: http.SafeHtml)
+- fn http.HtmlBuf.text(mut b: http.HtmlBuf, s: str)
+- fn http.HtmlBuf.u64(mut b: http.HtmlBuf, n: u64)
+- fn http.HtmlBuf.void_elem(mut b: http.HtmlBuf, tag: str, attrs: [(str, str)])
+- fn http.HtmlBuf.with_capacity(cap: u64) -> http.HtmlBuf
+- fn http.SafeHtml.as_str(v: http.SafeHtml) -> view str
+- fn http.SafeHtml.into_str(move v: http.SafeHtml) -> str
+- fn http.SafeHtml.raw_trusted(move s: str) -> http.SafeHtml
+- fn math.tex.MathMetrics.vert_assembly_info(m: Self, glyph_id: u16) -> Option<AssemblyInfo>
+- fn math.tex.MathMetrics.vert_assembly_part(m: Self, glyph_id: u16, index: u64) -> Option<GlyphPartRecord>
+- fn math.tex.MathMetrics.vert_variant(m: Self, glyph_id: u16, index: u64) -> Option<GlyphVariantRecord>
+- fn math.tex.MathMetrics.vert_variant_count(m: Self, glyph_id: u16) -> u64
+- fn std.log.SpanContext.is_valid(c: SpanContext) -> bool
+- fn std.log.SpanId.is_valid(id: SpanId) -> bool
+- fn std.log.SpanId.zero() -> SpanId
+- fn std.log.TraceId.is_valid(id: TraceId) -> bool
+- fn std.log.TraceId.zero() -> TraceId
+- fn std.tape.prop_slot_decode(bytes: [u8]) -> std.tape.PropSlot fails { std.Malformed }
+- fn std.tape.prop_slot_encode(slot: std.tape.PropSlot) -> [u8; 64]
+- fn ui.on_wheel<Msg>(mut w: Scene<Msg>, x: f32, y: f32, dy: f32) -> ui.engine.FrameKind
+- fn verify.ConcEvent.conflicts(a: ConcEvent, b: ConcEvent) -> bool
+- fn verify.RelayDetector.new(max_wakes_without_progress: u64) -> RelayDetector
+- fn verify.RelayDetector.record_progress(mut d: RelayDetector, progress_hash: u64)
+- fn verify.RelayDetector.record_wake(mut d: RelayDetector, waker: u16, wakee: u16, progress_hash: u64) -> RelayStatus
+- fn verify.ShrinkCursor.best(c: ShrinkCursor) -> view std.Tape
+- fn verify.ShrinkCursor.new(move failing_tape: std.Tape, max_steps: u64) -> ShrinkCursor
+- fn verify.ShrinkCursor.next_candidate(mut c: ShrinkCursor) -> Option<std.Tape>
+- fn verify.ShrinkCursor.record_reject(mut c: ShrinkCursor)
+- fn verify.ShrinkCursor.record_tape(mut c: ShrinkCursor, move t: std.Tape) -> bool
+- fn verify.ShrinkCursor.stats(c: ShrinkCursor) -> ShrinkStats
+- fn verify.WeakMem.apply_read(mut m: WeakMem, actor: u16, addr: u16, ver: u32, ord: std.sync.Ordering) -> u64
+- fn verify.WeakMem.fence_sc(mut m: WeakMem, actor: u16)
+- fn verify.WeakMem.new(num_actors: u16, num_addrs: u16) -> WeakMem requires num_actors <= 8 && num_addrs <= 8
+- fn verify.WeakMem.read_versions(m: WeakMem, actor: u16, addr: u16, ord: std.sync.Ordering) -> Vec<u32>
+- fn verify.WeakMem.rmw_sc(mut m: WeakMem, actor: u16, addr: u16, new_val: u64) -> u64
+- fn verify.WeakMem.write(mut m: WeakMem, actor: u16, addr: u16, val: u64, ord: std.sync.Ordering)
+- fn verify.count_preemptions(choices: Vec<u16>, enabled_at: Vec<Vec<u16>>) -> u32
+- fn verify.explore_dfs(config: ConcConfig, run: Vec<u16> -> ConcRunResult from {}) -> ConcVerdict
+- fn verify.explore_dpor(config: ConcConfig, run: Vec<u16> -> ConcRunResult from {}) -> ConcVerdict
+- fn verify.format_conc_failure(f: ConcFailure) -> str
+- fn verify.shrink_choices(failure: ConcFailure, run: Vec<u16> -> ConcRunResult from {}) -> ConcFailure
+- fn vt.ascii_cell_base_semantic(style_id: u16, has_link: bool, kind: SemanticKind) -> u64
+- struct http.HtmlBuf { priv bytes: std.bytes.Bytes }
+- struct http.ParamValueAttrs { pub rename: str = "" }
+- struct http.QueryAttrs { pub rename: str = "", pub last_wins: bool = false }
+- struct http.SafeHtml { priv text: str }
+- struct math.tex.VertEntry { pub base_glyph: u16 pub var_start: u32 pub var_len: u32 pub has_assembly: bool pub asm_italic_correction: f32 pub part_start: u32 pub part_len: u32 }
+- struct std.tape.PropSlot { kind: std.tape.PropSlotKind, zero_probe: bool = false, nonce: u64, trial: u64, seed: u64, accepted: u64, rejected: u64 }
+- struct verify.ConcConfig { pub max_actors: u16 = 8u16, pub max_preemptions: u32 = 2u32, pub max_schedules: u64 = 10_000u64, pub max_steps: u64 = 256u64 }
+- struct verify.ConcEvent { pub actor: u16, pub obj: u64, pub access: ConcAccess, pub site: u32, pub value: u64, pub progress: u64 }
+- struct verify.ConcFailure { pub tag: str, pub message: str, pub choices: Vec<u16>, pub events: Vec<ConcEvent>, pub preemptions: u32 }
+- struct verify.ConcRunResult { pub events: Vec<ConcEvent>, pub choices: Vec<u16>, pub enabled_at: Vec<Vec<u16>>, pub end: ConcRunEnd, pub pending: Vec<ConcEvent> = [] }
+- struct verify.RelayDetector { priv max_wakes: u64, priv wakes: u64, priv progress: u64, priv edges: Vec<RelayEdge> }
+- struct verify.ShrinkCursor { priv best: std.Tape, priv plan: ShrinkPlan, priv phase: ShrinkPhase, priv left: u64, priv steps: u64, priv accepted: u64, priv stopped: bool, priv pending: bool, priv moved: bool, priv framed: bool, priv i: u64, priv chunk: u64, priv slot: u64, priv shape: u64, priv lo: u64, priv hi: u64, priv mid: u64, priv v: u64, priv max_planned: u64, priv max_steps_cap: u64, priv trim_step: u8 }
+- struct verify.ShrinkStats { pub steps: u64, pub accepted: u64, pub exhausted: bool }
+- struct verify.WeakMem { priv hist: Vec<Vec<WeakWrite>>, priv view: Vec<Vec<u32>>, priv sc_view: Vec<u32> }
+- trait http.api
+
+## Changed (161)
+- const blood_core.CACHE_FORMAT: u32 = 34
++ const blood_core.CACHE_FORMAT: u32 = 36
+- const lz4.MAX_BLOCK_INPUT: u64 = 0x7e00_0000u64
++ const lz4.MAX_BLOCK_INPUT: u64 = 0x7e00_0000
+- const terminal.GRID_MAX_DIM: u64 = 65535u64
++ const terminal.GRID_MAX_DIM: u64 = 65535
+- const ui.engine.I64_MAX: i64 = 9223372036854775807
++ const ui.engine.I64_MAX: i64 = std.i64.MAX
+- const ui.engine.I64_MIN: i64 = -9223372036854775807 - 1
++ const ui.engine.I64_MIN: i64 = std.i64.MIN
+- const ui.engine.SNAP_PROPS: [ui.Prop; 14]
++ const ui.engine.SNAP_PROPS: [ui.Prop; 16]
+- const ui.engine.TRACKS_PER_NODE: u64 = 15u64
++ const ui.engine.TRACKS_PER_NODE: u64 = 17u64
+- enum math.tex.AccentKind { Hat Bar Vec Tilde }
++ enum math.tex.AccentKind { Hat WideHat Bar Vec Tilde WideTilde Dot Ddot Acute Grave Breve Check Ring Underline Overbrace Underbrace }
+- enum math.tex.MathAlphabet { Default Roman Bold Italic Blackboard }
++ enum math.tex.MathAlphabet { Default Roman Bold Italic Blackboard Script Fraktur SansSerif Monospace BoldItalic }
+- enum math.tex.MatrixKind { Plain Paren Bracket Cases Aligned }
++ enum math.tex.MatrixKind { Plain Paren Bracket Brace SingleBar DoubleBar Small Cases Aligned Gathered Array Substack }
+- enum math.tex.Node { Empty Glyph { codepoint: u32, kind: AtomKind, is_big_op: bool, limits: LimitMode } Space { mu: i32 } Row { items: NodeRange } Group { items: NodeRange, kind: AtomKind } TextRun { span: TextSpan } SetStyle { style: MathStyle } Scripts { base: NodeId, sub: Option<NodeId>, sup: Option<NodeId>, limits: LimitMode } Frac { num: NodeId, den: NodeId } Sqrt { degree: Option<NodeId>, body: NodeId } Delimited { left: u32, right: u32, body: NodeId } Accent { kind: AccentKind, body: NodeId } Matrix { kind: MatrixKind, rows: u32, cols: u32, cells: NodeRange } }
++ enum math.tex.Node { Empty Glyph { codepoint: u32, kind: AtomKind, is_big_op: bool, limits: LimitMode } Space { mu: i32 } StyleSpace { display_mu: i32, other_mu: i32 } Row { items: NodeRange } Group { items: NodeRange, kind: AtomKind } TextRun { span: TextSpan } SetStyle { style: MathStyle } Scripts { base: NodeId, sub: Option<NodeId>, sup: Option<NodeId>, limits: LimitMode } Frac { num: NodeId, den: NodeId } Binom { num: NodeId, den: NodeId } ContinuedFrac { num: NodeId, den: NodeId, align: Node.Alignment } Stack { base: NodeId, annotation: NodeId, position: Node.StackPosition, kind: Option<AtomKind> } Negate { body: NodeId } Sqrt { degree: Option<NodeId>, body: NodeId } Delimited { left: u32, right: u32, body: NodeId } Middle { codepoint: u32 } SizedDelimiter { codepoint: u32, size: Node.DelimiterSize, kind: AtomKind } Accent { kind: AccentKind, body: NodeId } ExtensibleArrow { direction: Node.ArrowDirection, above: NodeId, below: Option<NodeId> } Phantom { kind: Node.PhantomKind, body: NodeId } Boxed { body: NodeId } Cancel { kind: Node.CancelKind, body: NodeId } Color { color: Color, body: NodeId } SetColor { color: Color } Matrix { kind: MatrixKind, rows: u32, cols: u32, cells: NodeRange, table: Option<u32> } }
+- enum math.tex.ParseErrorKind { InputTooLarge TooManyTokens TooManyNodes DepthExceeded TooManyMatrixCells InvalidUtf8 UnexpectedEof UnexpectedToken UnclosedGroup UnmatchedRight UnclosedLeft InvalidDelimiter DoubleScript MissingArgument UnknownCommand UnknownEnvironment MismatchedEnvironment UnclosedEnvironment UnexpectedAlignment }
++ enum math.tex.ParseErrorKind { InputTooLarge TooManyTokens TooManyNodes DepthExceeded TooManyMatrixCells InvalidUtf8 UnexpectedEof UnexpectedToken UnclosedGroup UnmatchedRight UnclosedLeft InvalidDelimiter DoubleScript MissingArgument UnknownCommand UnknownEnvironment MismatchedEnvironment UnclosedEnvironment UnexpectedAlignment InvalidDimension InvalidColumnFormat InvalidColor DuplicateTag InvalidMacro MacroLimitExceeded }
+- enum math.tex.PlacedItem { Glyph { x: f32, y: f32, size: f32, codepoint: u32, glyph_id: u16 } Rule { x: f32, y: f32, width: f32, height: f32 } Text { x: f32, y: f32, size: f32, byte_off: u32, byte_len: u32 } }
++ enum math.tex.PlacedItem { Glyph { x: f32, y: f32, size: f32, codepoint: u32, glyph_id: u16 } Rule { x: f32, y: f32, width: f32, height: f32 } Line { x0: f32, y0: f32, x1: f32, y1: f32, thickness: f32 } Text { x: f32, y: f32, size: f32, byte_off: u32, byte_len: u32 } }
+- enum mermaid.Diagram { Flowchart(Flowchart) }
++ enum mermaid.Diagram { Flowchart(Flowchart) Sequence(Sequence) State(StateDiagram) Pie(Pie) }
+- enum mermaid.DiagramKind { Flowchart }
++ enum mermaid.DiagramKind { Flowchart Sequence State Pie }
+- enum pty.EnvPolicy { Inherit, Overlay(Vec<(str, str)>), Clear(Vec<(str, str)>) }
++ enum pty.EnvPolicy { Inherit, Overlay { set: Vec<(str, str)> = [], unset: Vec<str> = [] }, Clear(Vec<(str, str)>) }
+- enum syntax.Lang { Plain, Blood, Rust, Swift, WebScript, Python, Shell, Json, C, Sql, Diff }
++ enum syntax.Lang { Plain, Generic, Blood, Rust, Swift, Kotlin, WebScript, Python, Shell, Json, C, Sql, Config, Diff }
+- enum ui.HostClip { Local, Wrote, Read, Rejected }
++ enum ui.HostClip { Local, Deferred, Wrote, Read, Rejected }
+- enum ui.KeyIn { Tab Enter Escape Backspace Space Delete Home End PageUp PageDown Left Right Up Down F { n: u8 } Char { ch: u32 } Hotkey { id: u32 } }
++ enum ui.KeyIn { Tab Enter Escape Backspace Space Insert Delete Home End PageUp PageDown Left Right Up Down F { n: u8 } Char { ch: u32 } Hotkey { id: u32 } }
+- enum ui.Prop { X Y Alpha Shared Scroll Width Height Radius Border Red Green Blue FillAlpha OffsetW OffsetH }
++ enum ui.Prop { X Y Alpha Shared Scroll Width Height Radius Border Red Green Blue FillAlpha OffsetW OffsetH Scale Rotation }
+- enum ui.android.Keyboard { Text, Message, Password, Link, Number }
++ enum ui.android.Keyboard { Text, Message, Password, Link, Number, Plain }
+- enum ui.android.ReturnKey { Done, Next, Send, Newline }
++ enum ui.android.ReturnKey { Done, Next, Send, Newline, Search, Go }
+- enum ui.terminal.DragState { None, LocalSelecting { anchor: vt.AbsPoint, anchor_row_id: vt.RowId, screen: vt.ActiveScreen, kind: vt.SelectionKind, moved: bool, drag_moved_ptr: bool, }, ForwardedMouse { button: vt.MouseButton, } }
++ enum ui.terminal.DragState { None, LocalSelecting { anchor: vt.AbsPoint, anchor_row_id: vt.RowId, screen: vt.ActiveScreen, kind: vt.SelectionKind, moved: bool, drag_moved_ptr: bool, }, ForwardedMouse { button: vt.MouseButton, }, Scrollbar { grab_offset_pt: f32, } }
+- enum verify.RefusalKind { EmptyToken, MalformedToken, Overflow, Drifted, DrawLimit, Rejected }
++ enum verify.RefusalKind { EmptyToken, MalformedToken, Overflow, Drifted, DrawLimit }
+- enum verify.RenderedInput { Value(str), Diff { input: str, fast: str, oracle: str } }
++ enum verify.RenderedInput { Diff { input: str, fast: str, oracle: str } }
+- enum vt.OscExtEvent { KittyColor { ops: Vec<KittyColorOp>, term: OscTerminator }, TextSizing(TextSizing), KittyNotification { notification: KittyNotification, term: OscTerminator }, Iterm2(Iterm2Command), ProgramStatus { status: ProgramStatus, term: OscTerminator }, ContextSignal(ContextSignal), KittyClipboard { clipboard: KittyClipboard, term: OscTerminator }, SelectionColor { op: SelectionColorOp, term: OscTerminator }, Font { op: FontOp, term: OscTerminator } }
++ enum vt.OscExtEvent { KittyColor { ops: Vec<KittyColorOp>, term: OscTerminator }, TextSizing(TextSizing), KittyNotification { notification: KittyNotification, term: OscTerminator }, Iterm2(Iterm2Command), ProgramStatus { status: ProgramStatus, term: OscTerminator }, ContextSignal(ContextSignal), KittyClipboard { clipboard: KittyClipboard, term: OscTerminator }, SelectionColor { op: SelectionColorOp, term: OscTerminator }, Font { op: FontOp, term: OscTerminator }, Clipboard { selection: str, data: Option<std.bytes.Bytes>, term: OscTerminator }, Progress { state: ProgressState, progress: Option<u8> }, Notification { title: str, body: str }, PointerShape(Option<str>) }
+- fn graph.DiGraph.dijkstra_u64_by<N, E>(g: DiGraph<N, E>, start: NodeId, weight_of: view E -> u64 from { weight_of },) -> ShortestPathsU64 fails { Error }
++ fn graph.DiGraph.dijkstra_u64_by<N, E>(g: DiGraph<N, E>, start: NodeId, weight_of: (view E) -> u64 from { weight_of },) -> ShortestPathsU64 fails { Error }
+- fn graph.UnGraph.dijkstra_u64_by<N, E>(g: UnGraph<N, E>, start: NodeId, weight_of: view E -> u64 from { weight_of },) -> ShortestPathsU64 fails { Error }
++ fn graph.UnGraph.dijkstra_u64_by<N, E>(g: UnGraph<N, E>, start: NodeId, weight_of: (view E) -> u64 from { weight_of },) -> ShortestPathsU64 fails { Error }
+- fn http.Response.html(status: u16, move body: SafeHtml) -> Response
++ fn http.Response.html(status: u16, move body: html.Html) -> Response
+- fn http.SseHub.claim_reactor(_reactor_id: u64) -> bool
++ fn http.SseHub.claim_reactor(_reactor_id: u64, move wake: OffloadWake) -> bool
+- fn http.SseWriter.patch_elements(w: SseWriter, mut tx: std.bytes.Bytes, html: http.SafeHtml)
++ fn http.SseWriter.patch_elements(w: SseWriter, mut tx: std.bytes.Bytes, markup: html.Html)
+- fn http.TraceContext.from_span_context(sc: std.log.SpanContext) -> Option<TraceContext>
++ fn http.TraceContext.from_span_context(sc: std.log.SpanContext) -> TraceContext
+- fn http.sse_patch_elements(mut out: std.bytes.Bytes, html: http.SafeHtml)
++ fn http.sse_patch_elements(mut out: std.bytes.Bytes, markup: html.Html)
+- fn kv.KvDb.write_tx(move db: KvDb, body: fn(mut WriteTx) -> Result<(), Error>) -> TxOutcome needs { std.sys.Fs }
++ fn kv.KvDb.write_tx(move db: KvDb, body: (mut WriteTx) -> Result<(), Error>) -> TxOutcome needs { std.sys.Fs }
+- fn math.tex.layout<M: MathMetrics>(doc: MathDoc, options: LayoutOptions, metrics: M) -> MathBox fails { LayoutError }
++ fn math.tex.layout<M: MathMetrics>(doc: MathDoc, options: LayoutOptions, metrics: M, limits: Limits = Limits {}) -> MathBox fails { LayoutError }
+- fn math.tex.layout_default(doc: MathDoc, options: LayoutOptions) -> MathBox fails { LayoutError }
++ fn math.tex.layout_default(doc: MathDoc, options: LayoutOptions, limits: Limits = Limits {}) -> MathBox fails { LayoutError }
+- fn math.tex.parse(src: str) -> MathDoc fails { ParseError }
++ fn math.tex.parse(src: str, limits: Limits = Limits {}) -> MathDoc fails { ParseError }
+- fn math.tex.parse_bytes(data: [u8]) -> MathDoc fails { ParseError }
++ fn math.tex.parse_bytes(data: [u8], limits: Limits = Limits {}) -> MathDoc fails { ParseError }
+- fn math.tex.typeset(src: str, options: LayoutOptions) -> MathBox fails { Error }
++ fn math.tex.typeset(src: str, options: LayoutOptions, limits: Limits = Limits {}) -> MathBox fails { Error }
+- fn math.tex.typeset_font(src: str, options: LayoutOptions, font: MathFont) -> MathBox fails { Error }
++ fn math.tex.typeset_font(src: str, options: LayoutOptions, font: MathFont, limits: Limits = Limits {}) -> MathBox fails { Error }
+- fn math.tex.typeset_with<M: MathMetrics>(src: str, options: LayoutOptions, metrics: M) -> MathBox fails { Error }
++ fn math.tex.typeset_with<M: MathMetrics>(src: str, options: LayoutOptions, metrics: M, limits: Limits = Limits {}) -> MathBox fails { Error }
+- fn std.log.SpanContext.to_traceparent(c: SpanContext) -> Option<str>
++ fn std.log.SpanContext.to_traceparent(c: SpanContext) -> str
+- fn std.log.SpanId.from_u64(raw: u64) -> SpanId
++ fn std.log.SpanId.from_u64(raw: u64) -> Option<SpanId>
+- fn std.log.TraceId.from_bytes(b: [u8; 16]) -> TraceId
++ fn std.log.TraceId.from_bytes(b: [u8; 16]) -> Option<TraceId>
+- fn std.log.TraceId.from_u64s(hi: u64, lo: u64) -> TraceId
++ fn std.log.TraceId.from_u64s(hi: u64, lo: u64) -> Option<TraceId>
+- fn std.url.push_query(mut s: str, key: str, value: str)
++ fn std.url.push_query(mut s: str, key: str, value: str, encoding: std.url.QueryEncoding = .Form,)
+- fn std.url.push_with_query(mut s: str, base: str, key: str, value: str)
++ fn std.url.push_with_query(mut s: str, base: str, key: str, value: str, encoding: std.url.QueryEncoding = .Form,)
+- fn ui.authority.rect_holds(r: Region, x: f32, y: f32) -> bool
++ fn ui.authority.rect_holds(r: Region, px: f32, py: f32) -> bool
+- fn ui.engine.HostTextProbe.measure(handle: u64, text: [u8], size_pt: f32, face: u8) -> f32
++ fn ui.engine.HostTextProbe.measure(handle: u64, text: [u8], size_pt: f32, face: u32) -> f32
+- fn ui.engine.MeasureTextHost.measure(handle: u64, text: [u8], size_pt: f32, face: u8) -> f32
++ fn ui.engine.MeasureTextHost.measure(handle: u64, text: [u8], size_pt: f32, face: u32) -> f32
+- fn ui.engine.TextMeasureCache.lookup_or_queue(mut c: TextMeasureCache, text: [u8], size_pt: f32, sc: f32, face: u8,) -> (f32, bool)
++ fn ui.engine.TextMeasureCache.lookup_or_queue(mut c: TextMeasureCache, text: [u8], size_pt: f32, sc: f32, slot: u8, features: u32 = 0u32,) -> (f32, bool)
+- fn ui.engine.apply_run_clip_and_band(run: ui.engine.TextRun, clip: ui.Rect, radii: [f32; 4], band: u32, mut fb: FrameBuffers) -> ui.engine.TextRun
++ fn ui.engine.apply_run_clip_and_band(run: ui.engine.TextRun, clip: ui.Rect, radii: [f32; 4], band: u32, mut fb: FrameBuffers, scale: f32 = 1.0, style: u32 = 0u32, scale_y: f32 = 0.0) -> ui.engine.TextRun
+- fn ui.engine.host_fallback_width(fallback_adv: f32, sc: f32, text: [u8]) -> f32
++ fn ui.engine.host_fallback_width(fallback_adv: f32, sc: f32, text: [u8], key: u32 = 0u32) -> f32
+- fn verify.tests.replay_u64(suite: str, draws: Vec<u64>, max_steps: u64, move initial: u64, draw: fn(u64, mut std.Tape) -> Option<u64>, tag: fn(u64) -> str, step: fn(u64, u64) -> Turn, oracle: fn(u64, u64) -> (u64, bool), check: fn(u64) -> Vec<verify.FailureId>,) -> verify.Check
++ fn verify.tests.replay_u64(suite: str, draws: Vec<u64>, max_steps: u64, move initial: u64, draw: (u64, mut std.Tape) -> Option<u64>, tag: u64 -> str, step: (u64, u64) -> Turn, oracle: (u64, u64) -> (u64, bool), check: u64 -> Vec<verify.FailureId>,) -> verify.Check
+- fn verify.tests.walk_u64(suite: str, mut tr: verify.Trial, move initial: u64, draw: fn(u64, mut std.Tape) -> Option<u64>, tag: fn(u64) -> str, step: fn(u64, u64) -> Turn, oracle: fn(u64, u64) -> (u64, bool), check: fn(u64) -> Vec<verify.FailureId>,) -> verify.Check
++ fn verify.tests.walk_u64(suite: str, mut tr: verify.Trial, move initial: u64, draw: (u64, mut std.Tape) -> Option<u64>, tag: u64 -> str, step: (u64, u64) -> Turn, oracle: (u64, u64) -> (u64, bool), check: u64 -> Vec<verify.FailureId>,) -> verify.Check
+- fn verify.tests.walk_u64_tape(suite: str, mut t: std.Tape, planned: u64, mut masked: u64, mut frames: Vec<verify.StepFrame>, move initial: u64, draw: fn(u64, mut std.Tape) -> Option<u64>, tag: fn(u64) -> str, step: fn(u64, u64) -> Turn, oracle: fn(u64, u64) -> (u64, bool), check: fn(u64) -> Vec<verify.FailureId>,) -> verify.Check
++ fn verify.tests.walk_u64_tape(suite: str, mut t: std.Tape, planned: u64, mut masked: u64, mut frames: Vec<verify.StepFrame>, move initial: u64, draw: (u64, mut std.Tape) -> Option<u64>, tag: u64 -> str, step: (u64, u64) -> Turn, oracle: (u64, u64) -> (u64, bool), check: u64 -> Vec<verify.FailureId>,) -> verify.Check
+- struct arrow.FileReader { priv schema: Schema priv record_blocks: Vec<FileBlock> priv dicts: Vec<DictEntry> priv dict_meta_bytes: u64 priv dict_data_bytes: u64 priv footer_start: u64 priv options: IpcReadOptions priv scratch: IpcDecompressScratch }
++ struct arrow.FileReader { priv schema: Schema priv record_blocks: Vec<FileBlock> priv dicts: Vec<DictEntry> priv footer_start: u64 priv options: IpcReadOptions priv scratch: IpcDecompressScratch }
+- struct audio.Chord { notes: [u8; 4] priv count: u8 }
++ struct audio.Chord { pub notes: [u8; 4] priv count: u8 }
+- struct bsqlite.Query { priv outer: Option<OuterScope> = .None, priv outer_extra: Vec<OuterScope> = [], pub uses_outer: bool = false, priv min_non_trig_depth: u32 = std.u32.MAX, priv min_outer_depth: u32 = std.u32.MAX, priv has_per_row_sub: bool = false, priv derived: bool = false, priv has_empty_in_sub: bool = false, priv outer_refs: Vec<(u32, u32)> = [], priv per_row_need_cols: Vec<bool> = [], priv outer_track: Vec<OuterTrackSite> = [], priv sites: Vec<TokenSite> = [], priv operands: Vec<Operand> = [], priv syntax_ints: Vec<u32> = [], priv dup_coll_exprs: Vec<u32> = [], priv bounds: Vec<LimitPlan> = [], pub stepped: bool = false, priv exprs: Vec<ExprNode>, pub args: Vec<ExprId>, priv facts: Vec<ExprFacts>, pub lits: Vec<u8>, priv cols: Vec<ProjCol>, priv sources: Vec<Source>, priv arms: Vec<Arm>, pub ctes: Vec<CommonTable>, priv subqueries: Vec<Subquery>, priv sets: Vec<Membership>, pub value_rows: Vec<Vec<ExprId>>, pub values_no_merge_from: u64 = std.u64.MAX, pub projected: u64 = 0, pub parameter: Option<ExprId> = .None, pub filter: Option<ExprId>, pub defer_filter: Option<ExprId> = .None, pub defer_key_err: bool = false, pub group_by: Vec<ExprId>, priv group_ord: Vec<Ordinal>, pub having: Option<ExprId>, priv order: Vec<OrderKey>, pub limit: Option<u64>, pub offset: u64, pub bad_limit: Option<u64> = .None, pub bad_limit_zero: bool = false, pub has_limit: bool = false, pub has_offset: bool = false, pub skip_proj: u64 = 0, priv union_one: UnionOne = .Bare, pub distinct: bool, pub row_order: Option<bool> = .None, pub needs_sample: bool = false, pub agg_args: Vec<AggArg>, priv windows: Vec<WinExpr> = [], priv window_defs: Vec<WinDef> = [], pub win_parts: Vec<ExprId> = [], priv win_orders: Vec<OrderKey> = [], pub need_cmp: u64, pub resident: Vec<bool>, pub need: u64, pub has_agg: bool, pub has_ordered_agg: bool = false, pub stream: bool, priv defaults: Vec<ColDefault>, pub sql: SqlState = SqlState {} }
++ struct bsqlite.Query { priv outer: Option<OuterScope> = .None, priv outer_extra: Vec<OuterScope> = [], pub uses_outer: bool = false, priv min_non_trig_depth: u32 = std.u32.MAX, priv min_outer_depth: u32 = std.u32.MAX, priv has_per_row_sub: bool = false, priv derived: bool = false, priv has_empty_in_sub: bool = false, priv outer_refs: Vec<(u32, u32)> = [], priv per_row_need_cols: Vec<bool> = [], priv outer_track: Vec<OuterTrackSite> = [], priv sites: Vec<TokenSite> = [], priv operands: Vec<Operand> = [], priv syntax_ints: Vec<u32> = [], priv dup_coll_exprs: Vec<u32> = [], priv bounds: Vec<LimitPlan> = [], pub stepped: bool = false, priv exprs: Vec<ExprNode>, pub args: Vec<ExprId>, priv facts: Vec<ExprFacts>, pub lits: Vec<u8>, priv cols: Vec<ProjCol>, priv sources: Vec<Source>, priv arms: Vec<Arm>, pub ctes: Vec<CommonTable>, priv subqueries: Vec<Subquery>, priv sets: Vec<Membership>, pub value_rows: Vec<Vec<ExprId>>, pub values_no_merge_from: u64 = std.u64.MAX, pub projected: u64 = 0, pub parameter: Option<ExprId> = .None, pub filter: Option<ExprId>, pub defer_filter: Option<ExprId> = .None, pub defer_key_err: bool = false, pub group_by: Vec<ExprId>, priv group_ord: Vec<Ordinal>, pub having: Option<ExprId>, priv order: Vec<OrderKey>, pub limit: Option<u64>, pub offset: u64, pub bad_limit: Option<u64> = .None, pub bad_limit_zero: bool = false, pub has_limit: bool = false, pub has_offset: bool = false, pub skip_proj: u64 = 0, priv union_one: UnionOne = .Bare, pub distinct: bool, pub row_order: Option<bool> = .None, pub needs_sample: bool = false, pub agg_args: Vec<AggArg>, priv windows: Vec<WinExpr> = [], priv window_defs: Vec<WinDef> = [], pub win_parts: Vec<ExprId> = [], priv win_orders: Vec<OrderKey> = [], pub need_cmp: u64, pub resident: Vec<bool>, priv blob_len_only: Vec<bool> = [], pub need: u64, pub has_agg: bool, pub has_ordered_agg: bool = false, pub stream: bool, priv defaults: Vec<ColDefault>, pub sql: SqlState = SqlState {} }
+- linear struct bsqlite.Statement { priv life: std.sync.Shared<std.sync.Atomic<u64>>, priv gate: std.sync.Shared<std.sync.Atomic<u64>>, priv owner: u64, priv serial: u64, priv retained: u64, priv state: StatementPhase, priv failed_ext: i32 = 0, priv values: Vec<OwnedVal>, priv cells: Vec<OwnedVal>, priv single: OwnedVal = .Null, priv active_kind: ActiveKind = .None, priv rb_gate: u64 = 1, priv rb_pos: u32 = 0, priv rb_len: u32 = 0, priv res_miss: u8 = 0, priv res_skip: u8 = 0, priv rb_kind: DrainBufKind = .Int2, priv rb_has_keys: bool = false, priv eager_done: bool = false, priv rb_start_rem: u64 = 0, priv rb_start_last: Option<i64> = .None, priv rb_start_leaf: Option<CursorLeaf> = .None, priv rb_start_at: u64 = 0, priv rb_vals: Vec<i64> = [], priv rb_rowids: Vec<i64> = [], priv rb_keys: std.bytes.Bytes = std.bytes.Bytes.new(), priv rb_segs: Vec<RangeLeafSeg> = [], priv rb_popped: Vec<PgNode> = [], priv frame: Vec<ReadCursor> = [], priv reading: Vec<PendingRead> = [], priv clock: Option<SqlClock> = .None, priv plan: PreparedSql }
++ linear struct bsqlite.Statement { priv life: std.sync.Shared<std.sync.Atomic<u64>>, priv gate: std.sync.Shared<std.sync.Atomic<u64>>, priv owner: u64, priv serial: u64, priv retained: u64, priv state: StatementPhase, priv failed_ext: i32 = 0, priv values: Vec<OwnedVal>, priv cells: Vec<OwnedVal>, priv single: OwnedVal = .Null, priv active_kind: ActiveKind = .None, priv rb_gate: u64 = 1, priv rb_pos: u32 = 0, priv rb_len: u32 = 0, priv res_miss: u8 = 0, priv res_skip: u8 = 0, priv rb_kind: DrainBufKind = .Int2, priv rb_has_keys: bool = false, priv eager_done: bool = false, priv meta_rebound: bool = false, priv rb_start_rem: u64 = 0, priv rb_start_last: Option<i64> = .None, priv rb_start_leaf: Option<CursorLeaf> = .None, priv rb_start_at: u64 = 0, priv rb_vals: Vec<i64> = [], priv rb_rowids: Vec<i64> = [], priv rb_keys: std.bytes.Bytes = std.bytes.Bytes.new(), priv rb_segs: Vec<RangeLeafSeg> = [], priv rb_popped: Vec<PgNode> = [], priv frame: Vec<ReadCursor> = [], priv reading: Vec<PendingRead> = [], priv clock: Option<SqlClock> = .None, priv plan: PreparedSql }
+- struct grpc.ServerConnection<H: ServerHandler> { priv socket: http.H2Socket priv handler: H priv calls: Vec<ServerCall> priv call_index: Map<u32, u64> priv limits: EnvelopeLimits priv closed: bool priv active_deadlines: u64 priv earliest_deadline: u64 priv earliest_exact: bool priv early_pending: u64 priv early_ids: Vec<u32> }
++ struct grpc.ServerConnection<H: ServerHandler> { priv socket: http.H2Socket priv handler: H priv calls: Vec<ServerCall> priv call_index: Map<u32, u64> priv limits: EnvelopeLimits priv closed: bool priv conn_failed: bool priv active_deadlines: u64 priv earliest_deadline: u64 priv earliest_exact: bool priv early_pending: u64 priv early_ids: Vec<u32> }
+- struct http.BadReply { at: u64 }
++ struct http.BadReply { pub at: u64 }
+- struct http.BadUrl { url: str }
++ struct http.BadUrl { pub url: str }
+- struct http.BodyTooLarge { len: u64, max: u64 }
++ struct http.BodyTooLarge { pub len: u64, pub max: u64 }
+- struct http.ClientReactorConfig { allow_http: bool = false, allow_private_ips: bool = false, max_idle_per_host: u64 = CLIENT_REACTOR_DEFAULT_IDLE_PER_HOST, max_idle_total: u64 = CLIENT_REACTOR_DEFAULT_IDLE_TOTAL, idle_pool_timeout_ms: u64 = CLIENT_REACTOR_DEFAULT_IDLE_MS, max_conns_per_host: u64 = 0u64, read_chunk_bytes: u64 = CLIENT_REACTOR_READ_CHUNK, max_head_bytes: u64 = http.MAX_REPLY_HEAD, max_stream_body_bytes: Option<u64> = Option.None }
++ struct http.ClientReactorConfig { pub allow_http: bool = false, pub allow_private_ips: bool = false, pub max_idle_per_host: u64 = CLIENT_REACTOR_DEFAULT_IDLE_PER_HOST, pub max_idle_total: u64 = CLIENT_REACTOR_DEFAULT_IDLE_TOTAL, pub idle_pool_timeout_ms: u64 = CLIENT_REACTOR_DEFAULT_IDLE_MS, pub max_conns_per_host: u64 = 0u64, pub read_chunk_bytes: u64 = CLIENT_REACTOR_READ_CHUNK, pub max_head_bytes: u64 = http.MAX_REPLY_HEAD, pub max_stream_body_bytes: Option<u64> = .None }
+- struct http.H2Conn { priv conn_id: u64, priv role: H2Role, priv cfg: H2Config, priv phase: H2Phase, priv settings_ack: bool = false, priv peer_max: u32 = 0xffff_ffff, priv peer_frame: u32 = 16_384, priv peer_window: i64, priv peer_list: u64 = 0, priv peer_table: u64 = 4096, priv send_window: i64, priv recv_window: u32 = H2_WINDOW, priv streams: Vec<H2Stream> = [], priv stream_index: Vec<u32> = [], priv stream_index_fill: u64 = 0, priv hash_key: std.crypto.SipKey, priv queued_send_total: u64 = 0, priv recv_buffered_total: u64 = 0, priv send_cursor: u64 = 0, priv pending_flush: bool = false, priv last_request: u32 = 0, priv last_promise: u32 = 0, priv idle_frames: u64 = 0, priv frames_received: u64 = 0, priv resets: u64 = 0, priv local_resets: H2Ring = H2Ring {}, priv closed: H2Ring = H2Ring {}, priv sent_goaway: bool = false, priv peer_last: Option<u32> = .None, priv decoder: Hpack = Hpack {}, priv sent_headers: bool = false, priv grpc_hpack_primed: bool = false, priv grpc_hpack_priming_trailers: bool = false, priv peer_table_pending_reset: bool = false, priv hpack_epoch: u64 = 0, priv grpc_ok_speculative: bool = false, priv pending_unary: Option<H2PendingUnary> = .None, priv frame: std.bytes.Bytes, priv block: Option<H2Block> = .None, priv compressed: std.bytes.Bytes, priv grpc_scratch: std.bytes.Bytes, priv grpc_hdr_cache: [H2GrpcHeadCache; 4] = [H2GrpcHeadCache {}; 4], priv grpc_hdr_bytes: [u8; 256] = [0u8; 256], priv grpc_hdr_last: u8 = 0, priv grpc_hdr_next: u8 = 0, priv last_stream_id: u32 = 0, priv last_stream_slot: u32 = 0 }
++ struct http.H2Conn { priv conn_id: u64, priv role: H2Role, priv cfg: H2Config, priv phase: H2Phase, priv settings_ack: bool = false, priv peer_max: u32 = 0xffff_ffff, priv peer_frame: u32 = 16_384, priv peer_window: i64, priv peer_list: u64 = 0, priv peer_table: u64 = 4096, priv send_window: i64, priv recv_window: u32 = H2_WINDOW, priv streams: Vec<H2Stream> = [], priv stream_index: Vec<u32> = [], priv stream_index_fill: u64 = 0, priv hash_key: std.crypto.SipKey, priv queued_send_total: u64 = 0, priv recv_buffered_total: u64 = 0, priv send_cursor: u64 = 0, priv pending_flush: bool = false, priv last_request: u32 = 0, priv last_promise: u32 = 0, priv idle_frames: u64 = 0, priv frames_received: u64 = 0, priv resets: u64 = 0, priv reserved_resets: u64 = 0, priv local_resets: H2Ring = H2Ring {}, priv closed: H2Ring = H2Ring {}, priv sent_goaway: bool = false, priv peer_last: Option<u32> = .None, priv decoder: Hpack = Hpack {}, priv sent_headers: bool = false, priv grpc_hpack_primed: bool = false, priv grpc_hpack_priming_trailers: bool = false, priv peer_table_pending_reset: bool = false, priv hpack_epoch: u64 = 0, priv grpc_ok_speculative: bool = false, priv grpc_ok_reserved_stream: u32 = 0, priv pending_unary: Option<H2PendingUnary> = .None, priv frame: std.bytes.Bytes, priv block: Option<H2Block> = .None, priv compressed: std.bytes.Bytes, priv grpc_scratch: std.bytes.Bytes, priv grpc_hdr_cache: [H2GrpcHeadCache; 4] = [H2GrpcHeadCache {}; 4], priv grpc_hdr_bytes: [u8; 256] = [0u8; 256], priv grpc_hdr_last: u8 = 0, priv grpc_hdr_next: u8 = 0, priv last_stream_id: u32 = 0, priv last_stream_slot: u32 = 0 }
+- struct http.NoTls { host: str, port: u16 }
++ struct http.NoTls { pub host: str, pub port: u16 }
+- struct http.ReactorTicket { slot: u32, gen: u32 }
++ struct http.ReactorTicket { pub slot: u32, pub gen: u32 }
+- struct http.Reply { status: u16, headers: str, body: Vec<u8>, trailers: str = "" }
++ struct http.Reply { pub status: u16, pub headers: str, pub body: Vec<u8>, pub trailers: str = "" }
+- struct http.ReplyHead { status: u16, minor: u8 = 1, headers: str, framing: http.BodyFraming, body_start: u64 }
++ struct http.ReplyHead { pub status: u16, pub minor: u8 = 1, pub headers: str, pub framing: http.BodyFraming, pub body_start: u64 }
+- struct http.ReplyHeadSpan { status: u16, minor: u8 = 1, head_start: u64, head_end: u64, framing: http.BodyFraming, body_start: u64 }
++ struct http.ReplyHeadSpan { pub status: u16, pub minor: u8 = 1, pub head_start: u64, pub head_end: u64, pub framing: http.BodyFraming, pub body_start: u64 }
+- struct http.Url { scheme: Scheme, host: str, port: u16, target: str }
++ struct http.Url { pub scheme: Scheme, pub host: str, pub port: u16, pub target: str }
+- struct http.WsClientConfig { max_frame_bytes: u64 = 1_048_576u64, max_message_bytes: u64 = 4_194_304u64, max_header_bytes: u64 = 16_384u64, auto_pong: bool = true }
++ struct http.WsClientConfig { pub max_frame_bytes: u64 = 1_048_576u64, pub max_message_bytes: u64 = 4_194_304u64, pub max_header_bytes: u64 = 16_384u64, pub auto_pong: bool = true }
+- struct http.WsDialConfig { allow_insecure: bool = false, allow_private_ips: bool = false, connect_timeout_ms: u64 = 10_000u64, client: WsClientConfig = WsClientConfig {} }
++ struct http.WsDialConfig { pub allow_insecure: bool = false, pub allow_private_ips: bool = false, pub connect_timeout_ms: u64 = 10_000u64, pub client: WsClientConfig = WsClientConfig {} }
+- struct math.tex.MathBox { pub width: f32 pub height: f32 pub depth: f32 pub axis: f32 pub items: Vec<PlacedItem> pub text: str }
++ struct math.tex.MathBox { pub width: f32 pub height: f32 pub depth: f32 pub axis: f32 pub items: Vec<PlacedItem> pub text: str pub item_colors: Vec<Option<Color>> = [] pub tag: Option<Tag> = .None }
+- struct math.tex.MathDoc { pub root: NodeId pub nodes: Vec<Node> pub children: Vec<NodeId> pub text: str }
++ struct math.tex.MathDoc { pub root: NodeId pub nodes: Vec<Node> pub children: Vec<NodeId> pub text: str pub tables: Vec<MathDoc.TableLayout> = [] pub columns: Vec<Node.ColumnEntry> = [] pub row_gaps: Vec<Node.Dimension> = [] pub row_rules: Vec<u32> = [] pub tag: Option<Tag> = .None }
+- struct math.tex.MathFont { pub units_per_em: u16 pub ascender: i16 pub descender: i16 pub num_glyphs: u16 pub num_hmetrics: u16 pub min_connector_overlap: f32 pub math: MathConstants priv cmap12: Vec<CmapRange> priv cmap4: Vec<CmapRange> pub advances: Vec<u16> pub italic_corrections: Vec<GlyphValue> pub top_accents: Vec<GlyphValue> priv vert_entries: Vec<VertEntry> priv vert_variants: Vec<GlyphVariantRecord> priv vert_parts: Vec<GlyphPartRecord> }
++ struct math.tex.MathFont { pub units_per_em: u16 pub ascender: i16 pub descender: i16 pub num_glyphs: u16 pub num_hmetrics: u16 pub min_connector_overlap: f32 pub math: MathConstants priv cmap12: Vec<CmapRange> priv cmap4: Vec<CmapRange> pub advances: Vec<u16> pub italic_corrections: Vec<GlyphValue> pub top_accents: Vec<GlyphValue> priv vertical: ConstructionTable priv horizontal: ConstructionTable }
+- struct msgpack.ArrayIter { priv nodes: [TapeNode] priv cur: u64 priv end: u64 }
++ struct msgpack.ArrayIter { priv nodes: [TapeNode] priv cur: u64 }
+- struct msgpack.MapIter { priv nodes: [TapeNode] priv cur: u64 priv end: u64 }
++ struct msgpack.MapIter { priv nodes: [TapeNode] priv cur: u64 }
+- struct regex.AhoCorasick { priv nodes: buf<AcNode>, priv depth: buf<u32>, priv edges: buf<AcEdge>, priv outs: buf<AcOut>, priv first: buf<u32>, priv min_len: u64, priv first_n: u8, priv first_bytes: [u8; 3], priv first_nib_ok: bool = false, priv first_nib_lo: [u8; 32] = [0u8; 32], priv dense_row: buf<u32>, priv dense: buf<u32>, priv fold: bool }
++ struct regex.AhoCorasick { priv nodes: buf<AcNode>, priv depth: buf<u32>, priv edges: buf<AcEdge>, priv outs: buf<AcOut>, priv first: buf<u32>, priv min_len: u64, priv first_n: u8, priv first_bytes: [u8; 3], priv first_nib_ok: bool = false, priv first_nib_lo: [u8; 32] = [0u8; 32], priv dense_row: buf<u32>, priv row_node: buf<u32>, priv dense: buf<u32>, priv fold: bool }
+- struct std.log.SpanId { priv raw: u64 }
++ struct std.log.SpanId { priv raw: std.NonZeroU64 }
+- struct std.sync.CachePadded<T> { value: T }
++ struct std.sync.CachePadded<T> { pub value: T }
+- struct std.sys.PipeChild { priv guard: PipeChildGuard, priv child: std.sys.Child, priv stdin: std.sys.PipeEnds, priv nonblock_in: bool, priv poller: std.Vec<std.sys.Poller>, priv events: std.Vec<std.sys.PollEvent>, priv scratch: buf<u8>, priv program: str, priv out_bytes: std.Vec<u8>, priv err_bytes: std.Vec<u8>, priv win: WinPipeChild }
++ struct std.sys.PipeChild { priv guard: PipeChildGuard, priv child: std.sys.Child, priv stdin: std.sys.PipeEnds, priv nonblock_in: bool, priv poller: std.Vec<std.sys.Poller>, priv events: std.Vec<std.sys.PollEvent>, priv scratch: buf<u8>, priv program: str, priv out_bytes: std.Vec<u8>, priv err_bytes: std.Vec<u8>, priv win: WinPipeChild, priv sigpipe: std.Option<std.sys.SigpipeGuard> }
+- struct std.sys.Poller { priv fd: i32, priv shape: std.sys.EpollShape, priv regs: std.Vec<std.sys.PollReg>, priv darwin_regs: Map<i32, std.sys.PollReg> = Map.new<i32, std.sys.PollReg>(), priv waits: u64, priv last_timeout: std.Option<u64>, priv test_tag: std.Option<u64> = std.Option.None, priv wake_cell: u64 = 0u64, priv wait_mode: std.sys.LinuxWaitMode = std.sys.LinuxWaitMode.Pwait2, priv win_fds: std.Vec<std.sys.WsaPollFd> = std.Vec.new<std.sys.WsaPollFd>(), priv win_meta: std.Vec<std.sys.WinPollMeta> = std.Vec.new<std.sys.WinPollMeta>(), priv win_cursor: u64 = 0u64, priv interrupted: bool = false }
++ struct std.sys.Poller { priv fd: i32, priv shape: std.sys.EpollShape, priv regs: std.Vec<std.sys.PollReg>, priv darwin_regs: Map<i32, std.sys.PollReg> = Map.new<i32, std.sys.PollReg>(), priv waits: u64, priv last_timeout: std.Option<u64>, priv test_tag: std.Option<u64> = std.Option.None, priv wake_cell: u64 = 0u64, priv wait_mode: std.sys.LinuxWaitMode = std.sys.LinuxWaitMode.Pwait2, priv win_fds: std.Vec<std.sys.WsaPollFd> = std.Vec.new<std.sys.WsaPollFd>(), priv win_meta: std.Vec<std.sys.WinPollMeta> = std.Vec.new<std.sys.WinPollMeta>(), priv win_cursor: u64 = 0u64, priv interrupted: bool = false, priv timed_out_ns: Option<u64> = .None }
+- linear struct std.sys.Uring { priv fd: i32 = -1, priv single_mmap: bool = false, priv sq_ring: u64 = 0, priv sq_ring_sz: u64 = 0, priv cq_ring: u64 = 0, priv cq_ring_sz: u64 = 0, priv sqes: u64 = 0, priv sqes_sz: u64 = 0, priv sq_head_ptr: u64 = 0, priv sq_tail_ptr: u64 = 0, priv sq_flags_ptr: u64 = 0, priv sq_mask: u32 = 0, priv sq_entries: u32 = 0, priv sq_tail_local: u32 = 0, priv sq_head_cached: u32 = 0, priv sq_pending: u32 = 0, priv cq_head_ptr: u64 = 0, priv cq_tail_ptr: u64 = 0, priv cq_mask: u32 = 0, priv cqes: u64 = 0, priv cq_head_local: u32 = 0, priv cq_tail_cached: u32 = 0, priv pbuf_ring: u64 = 0, priv pbuf_ring_sz: u64 = 0, priv pbuf_pool: u64 = 0, priv pbuf_pool_sz: u64 = 0, priv pbuf_tail_local: u32 = 0, priv pbuf_bid0: u16 = 0u16, priv pbuf_dirty: bool = false, priv scratch_page: u64 = 0, priv ts_scratch: u64 = 0, priv ts_scratch_sz: u64 = 0, priv pbuf_registered: bool = false, priv pbuf_resv: u64 = 0u64, priv defer_taskrun: bool = false, priv has_submitted: bool = false, priv accept_uds: std.Vec<u64> = std.Vec.new<u64>(), priv recvs_inflight: u32 = 0u32, priv sends: UringSendTable = UringSendTable {}, priv cancel_wake_cell: u64 = 0u64, priv cancel_poll_gen: u64 = 0u64, priv cancel_poll_armed: bool = false }
++ linear struct std.sys.Uring { priv fd: i32 = -1, priv single_mmap: bool = false, priv sq_ring: u64 = 0, priv sq_ring_sz: u64 = 0, priv cq_ring: u64 = 0, priv cq_ring_sz: u64 = 0, priv sqes: u64 = 0, priv sqes_sz: u64 = 0, priv sq_head_ptr: u64 = 0, priv sq_tail_ptr: u64 = 0, priv sq_flags_ptr: u64 = 0, priv sq_mask: u32 = 0, priv sq_entries: u32 = 0, priv sq_tail_local: u32 = 0, priv sq_head_cached: u32 = 0, priv sq_pending: u32 = 0, priv cq_head_ptr: u64 = 0, priv cq_tail_ptr: u64 = 0, priv cq_mask: u32 = 0, priv cqes: u64 = 0, priv cq_head_local: u32 = 0, priv cq_tail_cached: u32 = 0, priv pbuf_ring: u64 = 0, priv pbuf_ring_sz: u64 = 0, priv pbuf_pool: u64 = 0, priv pbuf_pool_sz: u64 = 0, priv pbuf_tail_local: u32 = 0, priv pbuf_bid0: u16 = 0u16, priv pbuf_dirty: bool = false, priv scratch_page: u64 = 0, priv ts_scratch: u64 = 0, priv ts_scratch_sz: u64 = 0, priv pbuf_registered: bool = false, priv pbuf_resv: u64 = 0u64, priv defer_taskrun: bool = false, priv iowait: UringIoWait = .Default, priv has_submitted: bool = false, priv accept_uds: std.Vec<u64> = std.Vec.new<u64>(), priv recvs_inflight: u32 = 0u32, priv sends: UringSendTable = UringSendTable {}, priv cancel_wake_cell: u64 = 0u64, priv cancel_poll_gen: u64 = 0u64, priv cancel_poll_armed: bool = false }
+- struct svg.Context { pub events: Vec<XmlEvent>, pub event_attrs: Vec<XmlAttr>, pub styles: Vec<XmlAttr>, pub state_stack: Vec<RenderState>, pub path: PathBuf, pub stroke_path: PathBuf, pub stroke_sc: StrokeScratch, pub raster_sc: RasterScratch, pub shader: GradShader, pub gradients: Vec<LinearGradient>, priv grad_index: Vec<u64>, priv ids: Vec<IdEntry>, priv id_index: Vec<u64>, pub layers: Vec<Canvas>, pub layer_ops: Vec<f64>, priv layer_pool: Vec<Canvas>, priv layer_dirty: Vec<u64>, priv dirty_min: u64, priv dirty_max: u64, priv layer_bytes: u64, priv layer_alloc_bytes: u64, pub entity_buf: std.bytes.Bytes, pub ancestor_starts: Vec<u64>, priv ancestor_counts: Map<u64, u64> = Map.new<u64, u64>(), pub visit_count: u64, priv path_commands: u64 = 0, priv outline_commands: u64 = 0, pub stats: RenderStats }
++ struct svg.Context { pub events: Vec<XmlEvent>, pub event_attrs: Vec<XmlAttr>, pub styles: Vec<XmlAttr>, pub state_stack: Vec<RenderState>, priv state_meta: Vec<StateMeta>, priv vp_stack: Vec<ViewportFrame>, pub path: PathBuf, pub stroke_path: PathBuf, pub stroke_sc: StrokeScratch, pub raster_sc: RasterScratch, pub shader: GradShader, pub gradients: Vec<LinearGradient>, priv grad_index: Vec<u64>, priv ids: Vec<IdEntry>, priv id_index: Vec<u64>, pub layers: Vec<Canvas>, pub layer_ops: Vec<f64>, priv layer_pool: Vec<Canvas>, priv layer_dirty: Vec<u64>, priv dirty_min: u64, priv dirty_max: u64, priv layer_bytes: u64, priv layer_alloc_bytes: u64, pub entity_buf: std.bytes.Bytes, pub ancestor_starts: Vec<u64>, priv ancestor_counts: Map<u64, u64> = Map.new<u64, u64>(), pub visit_count: u64, priv path_commands: u64 = 0, priv outline_commands: u64 = 0, pub stats: RenderStats }
+- struct svg.StrokeScratch { pub pts: Vec<Pt>, pub left: Vec<Pt>, pub right: Vec<Pt>, priv curve_stack: Vec<f64> }
++ struct svg.StrokeScratch { pub pts: Vec<Pt>, pub left: Vec<Pt>, pub right: Vec<Pt>, priv kinds: Vec<StrokePtKind>, priv curve_stack: Vec<f64> }
+- struct timeline.ShotWindow { pub first_ns: u64 = 0 pub last_ns: u64 = 0xffffffffffffffffu64 }
++ struct timeline.ShotWindow { pub first_ns: u64 = 0 pub last_ns: u64 = std.u64.MAX }
+- struct tls.io.Stream { priv wire: Wire, priv session: tls.Session, priv peer_closed: bool, priv alpn: Option<str> = .None }
++ struct tls.io.Stream { priv wire: Wire, priv session: tls.Session, priv alpn: Option<str> = .None }
+- struct tree_sitter.ExtLexer { priv pos: u32, priv start_pos: u32, priv tok_start: u32, priv tok_end: u32, priv has_mark_end: bool, priv lookahead: u32, priv lookahead_width: u32, priv lookahead_valid: bool, priv at_eof: bool, priv result_symbol: u16, priv did_get_column: bool, priv row: u32, priv line_start: u32, priv tok_start_row: u32, priv tok_start_ls: u32, priv tok_end_row: u32, priv tok_end_ls: u32 }
++ struct tree_sitter.ExtLexer { priv pos: u32, priv start_pos: u32, priv tok_start: u32, priv tok_end: u32, priv has_mark_end: bool, priv lookahead: u32, priv lookahead_width: u32, priv lookahead_valid: bool, priv at_eof: bool, priv result_symbol: u16, priv row: u32, priv line_start: u32, priv tok_start_row: u32, priv tok_start_ls: u32, priv tok_end_row: u32, priv tok_end_ls: u32 }
+- struct trie.Ipv4Table<V> { priv nodes: buf<StrideNode>, priv free_nodes: buf<u32>, priv slab: U32Slab, priv leaves: buf<IpLeaf4>, priv free_leaves: buf<u32>, priv root_children: buf<u32>, priv values: buf<V>, priv val_owners: buf<ValOwner> }
++ struct trie.Ipv4Table<V> { priv arena: StrideArena<V4Key, V> }
+- struct trie.Ipv6Table<V> { priv nodes: buf<StrideNode>, priv free_nodes: buf<u32>, priv skips: buf<Skip6>, priv free_skips: buf<u32>, priv slab: U32Slab, priv leaves: buf<IpLeaf6>, priv free_leaves: buf<u32>, priv root_children: buf<u32>, priv values: buf<V>, priv val_owners: buf<ValOwner> }
++ struct trie.Ipv6Table<V> { priv arena: StrideArena<V6Key, V> }
+- struct tui.AuditIssue { rule: str, node: u32, detail: str }
++ struct tui.AuditIssue { pub rule: str, pub node: u32, pub detail: str }
+- struct tui.Box { background: Color = Color {}, hover_background: Color = Color {}, border_color: Color = Color {}, padding: Insets = Insets {}, width: Sizing = Sizing.Hug, height: Sizing = Sizing.Hug, min_width: u16 = 0u16, max_width: u16 = 65535u16, min_height: u16 = 0u16, max_height: u16 = 65535u16, gap: u8 = 0u8, align: Align = Align.Stretch, justify: Justify = Justify.Start, border: Border = Border.None, clip: bool = false, focusable: bool = false, selected: bool = false }
++ struct tui.Box { pub background: Color = Color {}, pub hover_background: Color = Color {}, pub border_color: Color = Color {}, pub padding: Insets = Insets {}, pub width: Sizing = .Hug, pub height: Sizing = .Hug, pub min_width: u16 = 0, pub max_width: u16 = 65535, pub min_height: u16 = 0, pub max_height: u16 = 65535, pub gap: u8 = 0, pub align: Align = .Stretch, pub justify: Justify = .Start, pub border: Border = .None, pub clip: bool = false, pub focusable: bool = false, pub selected: bool = false }
+- struct tui.ButtonOptions { foreground: Color = Color {}, background: Color = Color {}, border_color: Color = Color {}, padding: Insets = Insets { right: 1u8, left: 1u8 }, width: Sizing = Sizing.Hug, attributes: u16 = 0u16, border: Border = Border.None, bold: bool = false, dim: bool = false, italic: bool = false, underline: bool = false, reverse: bool = false, strike: bool = false, emphasis: Emphasis = Emphasis.Secondary, disabled: bool = false }
++ struct tui.ButtonOptions { pub foreground: Color = Color {}, pub background: Color = Color {}, pub border_color: Color = Color {}, pub padding: Insets = Insets { right: 1, left: 1 }, pub width: Sizing = .Hug, pub attributes: u16 = 0, pub border: Border = .None, pub bold: bool = false, pub dim: bool = false, pub italic: bool = false, pub underline: bool = false, pub reverse: bool = false, pub strike: bool = false, pub emphasis: Emphasis = .Secondary, pub disabled: bool = false }
+- struct tui.CanvasOptions { background: Color = Color {}, tag: u32 = 0u32, width: Sizing = Sizing.Fill, height: Sizing = Sizing.Fill, focusable: bool = false }
++ struct tui.CanvasOptions { pub background: Color = Color {}, pub tag: u32 = 0, pub width: Sizing = .Fill, pub height: Sizing = .Fill, pub focusable: bool = false }
+- struct tui.Color { raw: u32 = 0u32 }
++ struct tui.Color { pub raw: u32 = 0 }
+- struct tui.CommandSpec { id: u32, title: str, hint: str, shortcut: str, group: str }
++ struct tui.CommandSpec { pub id: u32, pub title: str, pub hint: str, pub shortcut: str, pub group: str }
+- struct tui.DividerOptions { foreground: Color = Color {}, background: Color = Color {}, attributes: u16 = 0u16, border: Border = Border.Single, axis: Axis = Axis.Horizontal }
++ struct tui.DividerOptions { pub foreground: Color = Color {}, pub background: Color = Color {}, pub attributes: u16 = 0, pub border: Border = .Single, pub axis: Axis = .Horizontal }
+- linear struct tui.Group { priv node: u32, priv ids_depth: u64, priv gen: u64 }
++ linear struct tui.Group { priv node: u32, priv ids_depth: u64, priv scope_depth: u64, priv gen: u64 }
+- struct tui.Id { bits: u64 }
++ struct tui.Id { pub bits: u64 }
+- struct tui.InkPen { foreground: Color = Color {}, attributes: u16 = 0u16 }
++ struct tui.InkPen { pub foreground: Color = Color {}, pub attributes: u16 = 0 }
+- struct tui.InputEdit { kind: EditKind, delta: ui.doc.EditDelta }
++ struct tui.InputEdit { pub kind: EditKind, pub delta: ui.doc.EditDelta }
+- struct tui.InputOptions { foreground: Color = Color {}, background: Color = Color {}, border_color: Color = Color {}, placeholder_color: Color = Color {}, padding: Insets = Insets {}, cursor_col: u32 = 0u32, cursor_row: u32 = 0u32, scroll_x: u32 = 0u32, scroll_y: u32 = 0u32, width: Sizing = Sizing.Fill, height: Sizing = Sizing.Hug, attributes: u16 = 0u16, border: Border = Border.None, bold: bool = false, dim: bool = false, italic: bool = false, underline: bool = false, reverse: bool = false, strike: bool = false, multiline: bool = false, is_placeholder: bool = false, disabled: bool = false }
++ struct tui.InputOptions { pub foreground: Color = Color {}, pub background: Color = Color {}, pub border_color: Color = Color {}, pub placeholder_color: Color = Color {}, pub padding: Insets = Insets {}, pub cursor_col: u32 = 0, pub cursor_row: u32 = 0, pub scroll_x: u32 = 0, pub scroll_y: u32 = 0, pub width: Sizing = .Fill, pub height: Sizing = .Hug, pub attributes: u16 = 0, pub border: Border = .None, pub bold: bool = false, pub dim: bool = false, pub italic: bool = false, pub underline: bool = false, pub reverse: bool = false, pub strike: bool = false, pub multiline: bool = false, pub is_placeholder: bool = false, pub disabled: bool = false }
+- struct tui.Insets { top: u8 = 0u8, right: u8 = 0u8, bottom: u8 = 0u8, left: u8 = 0u8 }
++ struct tui.Insets { pub top: u8 = 0, pub right: u8 = 0, pub bottom: u8 = 0, pub left: u8 = 0 }
+- struct tui.KeyChord { code: u32, mods: u8 }
++ struct tui.KeyChord { pub code: u32, pub mods: u8 }
+- struct tui.KeyEvent { code: u32, mods: u8 = 0u8, kind: u8 = terminal.KEY_PRESS }
++ struct tui.KeyEvent { pub code: u32, pub mods: u8 = 0, pub kind: u8 = terminal.KEY_PRESS }
+- struct tui.LayoutIssue { node: u32, message: str }
++ struct tui.LayoutIssue { pub node: u32, pub message: str }
+- struct tui.Overlay { background: Color = Color {}, border_color: Color = Color {}, padding: Insets = Insets {}, width: Sizing = Sizing.Hug, height: Sizing = Sizing.Hug, min_width: u16 = 0u16, max_width: u16 = 65535u16, min_height: u16 = 0u16, max_height: u16 = 65535u16, offset_x: i16 = 0i16, offset_y: i16 = 0i16, gap: u8 = 0u8, align: Align = Align.Stretch, justify: Justify = Justify.Start, border: Border = Border.None, anchor: Anchor = Anchor.Center, backdrop_alpha: u8 = 0u8, focusable: bool = false, selected: bool = false, backdrop: bool = true, trap_focus: bool = true }
++ struct tui.Overlay { pub background: Color = Color {}, pub border_color: Color = Color {}, pub padding: Insets = Insets {}, pub width: Sizing = .Hug, pub height: Sizing = .Hug, pub min_width: u16 = 0, pub max_width: u16 = 65535, pub min_height: u16 = 0, pub max_height: u16 = 65535, pub offset_x: i16 = 0, pub offset_y: i16 = 0, pub gap: u8 = 0, pub align: Align = .Stretch, pub justify: Justify = .Start, pub border: Border = .None, pub anchor: Anchor = .Center, pub backdrop_alpha: u8 = 0, pub focusable: bool = false, pub selected: bool = false, pub backdrop: bool = true, pub trap_focus: bool = true }
+- struct tui.ProgressOptions { foreground: Color = Color {}, background: Color = Color {}, track_color: Color = Color {}, width: Sizing = Sizing.Fill, attributes: u16 = 0u16, permille: u16 = 0u16 }
++ struct tui.ProgressOptions { pub foreground: Color = Color {}, pub background: Color = Color {}, pub track_color: Color = Color {}, pub width: Sizing = .Fill, pub attributes: u16 = 0, pub permille: u16 = 0 }
+- struct tui.Scroll { background: Color = Color {}, border_color: Color = Color {}, padding: Insets = Insets {}, offset_x: u32 = 0u32, offset_y: u32 = 0u32, width: Sizing = Sizing.Hug, height: Sizing = Sizing.Hug, min_width: u16 = 0u16, max_width: u16 = 65535u16, min_height: u16 = 0u16, max_height: u16 = 65535u16, gap: u8 = 0u8, align: Align = Align.Stretch, justify: Justify = Justify.Start, border: Border = Border.None, focusable: bool = false, selected: bool = false, scrollbar: bool = true }
++ struct tui.Scroll { pub background: Color = Color {}, pub border_color: Color = Color {}, pub padding: Insets = Insets {}, pub offset_x: u32 = 0, pub offset_y: u32 = 0, pub width: Sizing = .Hug, pub height: Sizing = .Hug, pub min_width: u16 = 0, pub max_width: u16 = 65535, pub min_height: u16 = 0, pub max_height: u16 = 65535, pub gap: u8 = 0, pub align: Align = .Stretch, pub justify: Justify = .Start, pub border: Border = .None, pub focusable: bool = false, pub selected: bool = false, pub scrollbar: bool = true }
+- struct tui.Seek { row: u64, top: i64 }
++ struct tui.Seek { pub row: u64, pub top: i64 }
+- struct tui.Style { foreground: Color = Color {}, background: Color = Color {}, attributes: u16 = 0u16, bold: bool = false, dim: bool = false, italic: bool = false, underline: bool = false, reverse: bool = false, strike: bool = false }
++ struct tui.Style { pub foreground: Color = Color {}, pub background: Color = Color {}, pub attributes: u16 = 0, pub bold: bool = false, pub dim: bool = false, pub italic: bool = false, pub underline: bool = false, pub reverse: bool = false, pub strike: bool = false }
+- struct tui.TestApp<Msg> { rt: Runtime<Msg>, now_ns: u64 }
++ struct tui.TestApp<Msg> { pub rt: Runtime<Msg>, pub now_ns: u64 }
+- struct tui.TextInputOptions { foreground: Color = Color {}, background: Color = Color {}, border_color: Color = Color {}, placeholder_color: Color = Color {}, padding: Insets = Insets {}, width: Sizing = Sizing.Fill, height: Sizing = Sizing.Hug, attributes: u16 = 0u16, border: Border = Border.None, bold: bool = false, dim: bool = false, italic: bool = false, underline: bool = false, reverse: bool = false, strike: bool = false, disabled: bool = false }
++ struct tui.TextInputOptions { pub foreground: Color = Color {}, pub background: Color = Color {}, pub border_color: Color = Color {}, pub placeholder_color: Color = Color {}, pub padding: Insets = Insets {}, pub width: Sizing = .Fill, pub height: Sizing = .Hug, pub attributes: u16 = 0, pub border: Border = .None, pub bold: bool = false, pub dim: bool = false, pub italic: bool = false, pub underline: bool = false, pub reverse: bool = false, pub strike: bool = false, pub disabled: bool = false }
+- struct tui.TextInputState { priv doc: ui.doc.Document, priv caret_pos: u64, priv multiline: bool, priv scroll_x: u32, priv scroll_y: u32, priv last_view_w: u16 = 0u16, priv last_view_h: u16 = 0u16, priv cache: str, priv cache_rev: u64, priv cache_valid: bool, priv width_method: ui.tokens.WidthMethod = ui.tokens.WidthMethod.Unicode, priv last_edit: Option<InputEdit> = .None, priv history_limit: ui.doc.HistoryLimit = ui.doc.HistoryLimit {} }
++ struct tui.TextInputState { priv doc: ui.doc.Document, priv caret_pos: u64, priv multiline: bool, priv scroll_x: u32, priv scroll_y: u32, priv last_view_w: u16 = 0u16, priv last_view_h: u16 = 0u16, priv cache: str, priv cache_rev: u64, priv cache_valid: bool, priv width_method: ui.tokens.WidthMethod = ui.tokens.WidthMethod.Unicode, priv goal_col: Option<u64> = .None, priv last_edit: Option<InputEdit> = .None, priv history_limit: ui.doc.HistoryLimit = ui.doc.HistoryLimit {} }
+- struct tui.TextOptions { foreground: Color = Color {}, background: Color = Color {}, width: Sizing = Sizing.Hug, height: Sizing = Sizing.Hug, attributes: u16 = 0u16, cut: ui.tokens.Cut = ui.tokens.Cut.Right, align: TextAlign = TextAlign.Start, bold: bool = false, dim: bool = false, italic: bool = false, underline: bool = false, reverse: bool = false, strike: bool = false, wrap: bool = false }
++ struct tui.TextOptions { pub foreground: Color = Color {}, pub background: Color = Color {}, pub width: Sizing = .Hug, pub height: Sizing = .Hug, pub attributes: u16 = 0, pub cut: ui.tokens.Cut = .Right, pub align: TextAlign = .Start, pub bold: bool = false, pub dim: bool = false, pub italic: bool = false, pub underline: bool = false, pub reverse: bool = false, pub strike: bool = false, pub wrap: bool = false }
+- struct tui.Theme { sunken: Color = Color {}, base: Color = Color {}, raised: Color = Color {}, overlay: Color = Color {}, selected: Color = Color {}, text: InkPen = InkPen {}, title: InkPen = InkPen {}, quiet: InkPen = InkPen {}, faint: InkPen = InkPen {}, accent: InkPen = InkPen {}, link: InkPen = InkPen {}, ok: InkPen = InkPen {}, warn: InkPen = InkPen {}, danger: InkPen = InkPen {}, border: Color = Color {}, border_focus: Color = Color {}, depth: terminal.ColorDepth = terminal.ColorDepth.Truecolor, mode: ui.tokens.Theme = ui.tokens.Theme.Dark }
++ struct tui.Theme { pub sunken: Color = Color {}, pub base: Color = Color {}, pub raised: Color = Color {}, pub overlay: Color = Color {}, pub selected: Color = Color {}, pub text: InkPen = InkPen {}, pub title: InkPen = InkPen {}, pub quiet: InkPen = InkPen {}, pub faint: InkPen = InkPen {}, pub accent: InkPen = InkPen {}, pub link: InkPen = InkPen {}, pub ok: InkPen = InkPen {}, pub warn: InkPen = InkPen {}, pub danger: InkPen = InkPen {}, pub border: Color = Color {}, pub border_focus: Color = Color {}, pub depth: terminal.ColorDepth = .Truecolor, pub mode: ui.tokens.Theme = .Dark }
+- struct tui.View<Msg> { decl: tui.engine.Decl, msgs: Vec<Msg>, priv open: Vec<u32>, priv ids: Vec<Id>, cols: u16, rows: u16, now_ns: u64, focused: Id, hovered: Id, priv hover_chain: Vec<Id>, mouse_col: i16, mouse_row: i16, last_node: u32, priv last_input_slot: i32 = -1i32, priv pending_input_spans: Vec<tui.engine.RichSpan> = [], priv pending_spans_ordered: bool = true, priv pending_spans_prev_end: u64 = 0u64, priv pending_input_attrs: Vec<u16> = [], priv input_span_scratch: tui.engine.PaintScratch = tui.engine.PaintScratch.new(), priv sanitize_buf: std.bytes.Bytes = std.bytes.Bytes.new(), active_rich: u32, priv gen: u64, reads_viewport: bool, theme: Theme, width_method: ui.tokens.WidthMethod = ui.tokens.WidthMethod.Unicode }
++ struct tui.View<Msg> { pub decl: tui.engine.Decl, pub msgs: Vec<Msg>, priv open: Vec<u32>, priv ids: Vec<Id>, priv scopes: Vec<View.ScopeFrame>, pub cols: u16, pub rows: u16, pub now_ns: u64, pub focused: Id, pub hovered: Id, priv hover_chain: Vec<Id>, pub mouse_col: i16, pub mouse_row: i16, pub last_node: u32, priv last_input_slot: i32 = -1i32, priv pending_input_spans: Vec<tui.engine.RichSpan> = [], priv pending_spans_ordered: bool = true, priv pending_spans_prev_end: u64 = 0u64, priv pending_input_attrs: Vec<u16> = [], priv input_span_scratch: tui.engine.PaintScratch = tui.engine.PaintScratch.new(), priv sanitize_buf: std.bytes.Bytes = std.bytes.Bytes.new(), pub active_rich: u32, priv gen: u64, pub reads_viewport: bool, pub theme: Theme, pub width_method: ui.tokens.WidthMethod = .Unicode }
+- struct tui.VisibleRange { first: u64, end: u64, first_y: i64, offset_y: i64, total_rows: i64, at_bottom: bool }
++ struct tui.VisibleRange { pub first: u64, pub end: u64, pub first_y: i64, pub offset_y: i64, pub total_rows: i64, pub at_bottom: bool }
+- struct tui.engine.CanvasSlot { id: tui.Id, node: u32, tag: u32 }
++ struct tui.engine.CanvasSlot { pub id: tui.Id, pub node: u32, pub tag: u32 }
+- struct tui.engine.Decl { id: Vec<tui.Id>, kind: Vec<NodeKind>, parent: Vec<u32>, first_child: Vec<u32>, last_child: Vec<u32>, next_sibling: Vec<u32>, style: Vec<TuiStyle>, w: Vec<tui.Sizing>, h: Vec<tui.Sizing>, min_w: Vec<u16>, max_w: Vec<u16>, min_h: Vec<u16>, max_h: Vec<u16>, text_off: Vec<u32>, text_len: Vec<u32>, span_off: Vec<u32>, span_len: Vec<u32>, aux_color: Vec<u32>, slot: Vec<u32>, msg_idx: Vec<i32>, hover_msg_idx: Vec<i32>, pad_sides: Vec<u32>, focus_flags: Vec<u8>, text: str, spans: Vec<RichSpan>, span_attr: Vec<u16>, canvases: Vec<CanvasSlot>, active_canvas_slot: u32 = NO_NODE, inputs: Vec<InputSlot>, scrolls: Vec<ScrollSlot>, overlays: Vec<OverlaySlot> }
++ struct tui.engine.Decl { pub id: Vec<tui.Id>, pub kind: Vec<NodeKind>, pub parent: Vec<u32>, pub first_child: Vec<u32>, pub last_child: Vec<u32>, pub next_sibling: Vec<u32>, pub style: Vec<TuiStyle>, pub w: Vec<tui.Sizing>, pub h: Vec<tui.Sizing>, pub min_w: Vec<u16>, pub max_w: Vec<u16>, pub min_h: Vec<u16>, pub max_h: Vec<u16>, pub text_off: Vec<u32>, pub text_len: Vec<u32>, pub span_off: Vec<u32>, pub span_len: Vec<u32>, pub aux_color: Vec<u32>, pub slot: Vec<u32>, pub msg_idx: Vec<i32>, pub hover_msg_idx: Vec<i32>, pub pad_sides: Vec<u32>, pub focus_flags: Vec<u8>, pub text: str, pub spans: Vec<RichSpan>, pub span_attr: Vec<u16>, pub canvases: Vec<CanvasSlot>, pub active_canvas_slot: u32 = NO_NODE, pub inputs: Vec<InputSlot>, pub scrolls: Vec<ScrollSlot>, pub overlays: Vec<OverlaySlot> }
+- struct tui.engine.FocusState { current: tui.Id, hovered: tui.Id, saved: Vec<tui.Id>, trap_ids: Vec<tui.Id>, in_trap: bool, priv layout_synced: bool = false, priv layout_trap: u32 = NO_NODE, priv layout_trap_id: tui.Id = tui.Id.none(), priv layout_len: u64 = 0u64, priv layout_fp: u64 = 0u64, priv layout_collapsed: Vec<u32> = [], priv layout_kept_scroll_clipped: tui.Id = tui.Id.none() }
++ struct tui.engine.FocusState { pub current: tui.Id, pub hovered: tui.Id, pub saved: Vec<tui.Id>, pub trap_ids: Vec<tui.Id>, pub in_trap: bool, priv layout_synced: bool = false, priv layout_trap: u32 = NO_NODE, priv layout_trap_id: tui.Id = tui.Id.none(), priv layout_len: u64 = 0u64, priv layout_fp: u64 = 0u64, priv layout_collapsed: Vec<u32> = [], priv layout_kept_scroll_clipped: tui.Id = tui.Id.none() }
+- struct tui.engine.Hit { node: u32, id: tui.Id, local_x: u16, local_y: u16 }
++ struct tui.engine.Hit { pub node: u32, pub id: tui.Id, pub local_x: u16, pub local_y: u16 }
+- struct tui.engine.InputSlot { id: tui.Id, node: u32, cursor_col: u32, cursor_row: u32, scroll_x: u32, scroll_y: u32, multiline: bool, is_placeholder: bool }
++ struct tui.engine.InputSlot { pub id: tui.Id, pub node: u32, pub cursor_col: u32, pub cursor_row: u32, pub scroll_x: u32, pub scroll_y: u32, pub multiline: bool, pub is_placeholder: bool }
+- struct tui.engine.Laid { rect: Vec<ui.tokens.Area>, inner: Vec<ui.tokens.Area>, pos_x: Vec<i64>, pos_y: Vec<i64>, in_x: Vec<i64>, in_y: Vec<i64>, pref_w: Vec<u16>, pref_h: Vec<u16>, content_w: Vec<u64>, content_h: Vec<u64>, main_sz: Vec<u64>, main_frozen: Vec<u8>, scroll_bar: Vec<u8> = [], w_dep_h: Vec<u8> = [], base_pref_w: Vec<u16> = [], rem_node: Vec<u32> = [], rem_val: Vec<u64> = [], rem_ord: Vec<u32> = [], probe_keys: Vec<u64> = [], probe_vals: Vec<u64> = [], probe_gens: Vec<u32> = [], overlays: Vec<u32>, ov_stack: Vec<u32> = [], cols: u16, rows: u16, place_visits: u64 = 0u64, probe_gen: u32 = 1u32, probe_len: u64 = 0u64, probe_on: bool = false, probe_truncated: bool = false, reprobe_steps: u64 = 0u64, width_method: ui.tokens.WidthMethod = ui.tokens.WidthMethod.Unicode }
++ struct tui.engine.Laid { pub rect: Vec<ui.tokens.Area>, pub inner: Vec<ui.tokens.Area>, pub pos_x: Vec<i64>, pub pos_y: Vec<i64>, pub in_x: Vec<i64>, pub in_y: Vec<i64>, pub pref_w: Vec<u16>, pub pref_h: Vec<u16>, pub content_w: Vec<u64>, pub content_h: Vec<u64>, pub main_sz: Vec<u64>, pub main_frozen: Vec<u8>, pub scroll_bar: Vec<u8> = [], pub w_dep_h: Vec<u8> = [], pub base_pref_w: Vec<u16> = [], pub rem_node: Vec<u32> = [], pub rem_val: Vec<u64> = [], pub rem_ord: Vec<u32> = [], pub probe_keys: Vec<u64> = [], pub probe_vals: Vec<u64> = [], pub probe_gens: Vec<u32> = [], pub overlays: Vec<u32>, pub ov_stack: Vec<u32> = [], pub cols: u16, pub rows: u16, pub place_visits: u64 = 0, pub probe_gen: u32 = 1, pub probe_len: u64 = 0, pub probe_on: bool = false, pub probe_truncated: bool = false, pub reprobe_steps: u64 = 0, pub width_method: ui.tokens.WidthMethod = .Unicode }
+- struct tui.engine.OverlaySlot { node: u32, anchor: u8, backdrop_alpha: u8, offset_x: i16, offset_y: i16, backdrop_msg_idx: i32 }
++ struct tui.engine.OverlaySlot { pub node: u32, pub anchor: u8, pub backdrop_alpha: u8, pub offset_x: i16, pub offset_y: i16, pub backdrop_msg_idx: i32 }
+- struct tui.engine.RichSpan { off: u32, len: u32, fg: u32, bg: u32 }
++ struct tui.engine.RichSpan { pub off: u32, pub len: u32, pub fg: u32, pub bg: u32 }
+- struct tui.engine.ScrollSlot { id: tui.Id, node: u32, offset_y: u32, offset_x: u32, scrollbar: bool }
++ struct tui.engine.ScrollSlot { pub id: tui.Id, pub node: u32, pub offset_y: u32, pub offset_x: u32, pub scrollbar: bool }
+- struct tui.engine.TuiStyle { fg: u32 = 0u32, bg: u32 = 0u32, attr: u16 = 0u16, border: u8 = 0u8, gap: u8 = 0u8, align: u8 = 0u8, flags: u8 = 0u8 }
++ struct tui.engine.TuiStyle { pub fg: u32 = 0, pub bg: u32 = 0, pub attr: u16 = 0, pub border: u8 = 0, pub gap: u8 = 0, pub align: u8 = 0, pub flags: u8 = 0 }
+- struct tui.kit.ConfirmOptions { ok_label: str = "OK", cancel_label: str = "Cancel", width: tui.Sizing = tui.Sizing.Fixed { cells: 44 }, height: tui.Sizing = tui.Sizing.Hug }
++ struct tui.kit.ConfirmOptions { pub ok_label: str = "OK", pub cancel_label: str = "Cancel", pub width: tui.Sizing = .Fixed(44), pub height: tui.Sizing = .Hug }
+- struct tui.kit.KeyHint { key: str, label: str }
++ struct tui.kit.KeyHint { pub key: str, pub label: str }
+- struct tui.kit.TabItem { label: str }
++ struct tui.kit.TabItem { pub label: str }
+- struct tui.kit.TableCol { title: str, width: tui.Sizing, align: tui.TextAlign = tui.TextAlign.Start, sortable: bool = true }
++ struct tui.kit.TableCol { pub title: str, pub width: tui.Sizing, pub align: tui.TextAlign = .Start, pub sortable: bool = true }
+- struct tui.kit.TableSort { col: u64, desc: bool = true }
++ struct tui.kit.TableSort { pub col: u64, pub desc: bool = true }
+- struct tui.kit.TableState { selected: u64 = 0, offset: u64 = 0, sort: Option<TableSort> = .None }
++ struct tui.kit.TableState { pub selected: u64 = 0, pub offset: u64 = 0, pub sort: Option<TableSort> = .None }
+- struct ui.FieldFont { size: f32 = 13.0 face: u8 = 0 }
++ struct ui.FieldFont { size: f32 = 13.0 face: u8 = 0 letter_spacing: f32 = 0.0 tabular_digits: bool = false }
+- struct ui.Font { scale: f32 = 1.0 face: u8 = 0u8 size_pt: f32 = 0.0 align: ui.TextAlign = ui.TextAlign.Left explicit_face: bool = false }
++ struct ui.Font { scale: f32 = 1.0 face: u8 = 0u8 size_pt: f32 = 0.0 align: ui.TextAlign = ui.TextAlign.Left explicit_face: bool = false line_height: f32 = 0.0 trim_line_height: bool = true tabular_digits: bool = false letter_spacing: f32 = 0.0 }
+- struct ui.PaintText { pub at: ui.Rect pub color: ui.Color pub font: ui.Font pub pin_x: ui.Pin = .Start pub pin_y: ui.Pin = .Start pub trim_cap: bool = false pub shift_x: f32 = 0.0 pub shift_y: f32 = 0.0 pub fade_y: f32 = 0.0 }
++ struct ui.PaintText { pub at: ui.Rect pub color: ui.Color pub font: ui.Font pub pin_x: ui.Pin = .Start pub pin_y: ui.Pin = .Start pub scale: f32 = 1.0 pub trim_cap: bool = false pub shift_x: f32 = 0.0 pub shift_y: f32 = 0.0 pub fade_y: f32 = 0.0 }
+- struct ui.Scene<Msg> { slab: ui.engine.Frame<Msg> eph: ui.engine.Ephemera motion: ui.engine.Tracks priv clock: ui.motion.Clock = ui.motion.Clock.new(0) a11y: ui.engine.Access authority: ui.authority.ControlRegistry latch: ui.authority.DisplayedLatch auto_confirm: bool = true image_boundary: u64 = 0 routing: ui.engine.Routing members: ui.engine.Membership bindings: Vec<ui.engine.Bindings<Msg>> draft: View<Msg> staged: bool = false pending: ui.engine.FrameKind later: Vec<ui.engine.Later<Msg>> priv cmd_buf: ui.Cmds<Msg> priv cmd_pending: Vec<ui.Effect<Msg>> now_ns: u64 shown_ns: u64 frames: u64 quit: bool pub key_handled: bool = false fullscreen: bool clipboard: str clipboard_dirty: bool = false host_clip: HostClip = .Local surfaces_dirty: bool = false scroll_moved: bool = false pending_focus: Option<ui.authority.Target> = .None live_routes_hash: u64 = 0 sidecars: ui.engine.SidecarCaps = ui.engine.SidecarCaps {} priv hover_only_paint: bool = false priv shown_pose_gen: u64 = 0u64 priv prev_pose_gen: u64 = 0u64 priv last_commit_focus: ui.Id = ui.Id.none() priv last_commit_press: ui.Id = ui.Id.none() priv last_commit_pointer_focus: bool = false priv last_projects_paint: bool = false priv last_commit_auto_confirm: bool = true priv last_commit_scroll_clock: u64 = 0u64 priv last_commit_sidecars: ui.engine.SidecarCaps = ui.engine.SidecarCaps {} priv last_step_frames: u64 = 0u64 priv last_commit_edit_gen: u64 = 0u64 priv last_commit_styles_len: u64 = 0u64 priv last_commit_palette_gen: u64 = 0u64 priv last_commit_style_sig: u64 = 0u64 priv last_commit_had_tracks: bool = false priv trim_gen: u64 = 0u64 priv last_commit_trim_gen: u64 = 0u64 hover_fast_hits: u64 = 0u64 last_probe_nodes: u64 = 0u64 input_stashed: Option<ui.Input> = .None input_pending_msg: Vec<Msg> = [] input_pending_grip: Option<ui.engine.InputGrip> = .None input_pending_leave: Option<ui.engine.InputTarget> = .None priv probe_view: Option<View<Msg>> = .None priv has_staged_backup: bool = false priv staged_measure_dropped: bool = false priv drag_cleared_leave_target: Option<ui.engine.InputTarget> = .None }
++ struct ui.Scene<Msg> { slab: ui.engine.Frame<Msg> eph: ui.engine.Ephemera motion: ui.engine.Tracks priv clock: ui.motion.Clock = ui.motion.Clock.new(0) a11y: ui.engine.Access authority: ui.authority.ControlRegistry latch: ui.authority.DisplayedLatch auto_confirm: bool = true image_boundary: u64 = 0 routing: ui.engine.Routing members: ui.engine.Membership bindings: Vec<ui.engine.Bindings<Msg>> draft: View<Msg> staged: bool = false pending: ui.engine.FrameKind later: Vec<ui.engine.Later<Msg>> priv cmd_buf: ui.Cmds<Msg> priv cmd_pending: Vec<ui.Effect<Msg>> now_ns: u64 shown_ns: u64 frames: u64 quit: bool pub key_handled: bool = false pub escape_keeps_pointer_focus: bool = false fullscreen: bool clipboard: str clipboard_dirty: bool = false host_clip: HostClip = .Local surfaces_dirty: bool = false scroll_moved: bool = false pending_focus: Option<ui.authority.Target> = .None live_routes_hash: u64 = 0 sidecars: ui.engine.SidecarCaps = ui.engine.SidecarCaps {} priv hover_only_paint: bool = false priv shown_pose_gen: u64 = 0u64 priv prev_pose_gen: u64 = 0u64 priv last_commit_focus: ui.Id = ui.Id.none() priv last_commit_press: ui.Id = ui.Id.none() priv last_commit_pointer_focus: bool = false priv last_projects_paint: bool = false priv last_commit_auto_confirm: bool = true priv last_commit_scroll_clock: u64 = 0u64 priv last_commit_sidecars: ui.engine.SidecarCaps = ui.engine.SidecarCaps {} priv last_step_frames: u64 = 0u64 priv last_commit_edit_gen: u64 = 0u64 priv last_commit_styles_len: u64 = 0u64 priv last_commit_palette_gen: u64 = 0u64 priv last_commit_style_sig: u64 = 0u64 priv last_commit_had_tracks: bool = false priv trim_gen: u64 = 0u64 priv last_commit_trim_gen: u64 = 0u64 hover_fast_hits: u64 = 0u64 last_probe_nodes: u64 = 0u64 input_stashed: Option<ui.Input> = .None input_pending_msg: Vec<Msg> = [] input_pending_grip: Option<ui.engine.InputGrip> = .None input_pending_leave: Option<ui.engine.InputTarget> = .None priv probe_view: Option<View<Msg>> = .None priv has_staged_backup: bool = false priv staged_measure_dropped: bool = false priv drag_cleared_leave_target: Option<ui.engine.InputTarget> = .None }
+- struct ui.Style { pad: ui.Insets = ui.Insets { left: 0.0, top: 0.0, right: 0.0, bottom: 0.0, specified: false } radius: f32 = 0.0 radii: Option<ui.CornerRadii> = Option.None squircle: bool = false corners: ui.CornerShape = ui.CornerShape.Rounded border_w: f32 = 0.0 bg: Option<ui.Color> = Option.None hover_bg: Option<ui.Color> = Option.None pressed_bg: Option<ui.Color> = Option.None border: Option<ui.Color> = Option.None hover_border: Option<ui.Color> = Option.None pressed_border: Option<ui.Color> = Option.None color: Option<ui.Color> = Option.None hover_color: Option<ui.Color> = Option.None pressed_color: Option<ui.Color> = Option.None caret_ink: Option<ui.Color> = Option.None font: ui.Font = ui.Font {} text_align: Option<ui.TextAlign> = Option.None text_trim: ui.TextTrim = ui.TextTrim.None skip_text_measure: bool = false shadow_blur: f32 = 0.0 shadow_dy: f32 = 0.0 shadow_alpha: f32 = 0.0 opacity: f32 = 1.0 hover_opacity: Option<f32> = Option.None pressed_opacity: Option<f32> = Option.None inherit_hover: bool = false opacity_window: ui.OpacityWindow = ui.OpacityWindow {} transition: ui.Transition = ui.Transition.Inherit animate: bool = false fade_enter: bool = false fade_exit: bool = false snap_children: bool = false focus_for: ui.Id = ui.NO_KEY enter_dy: f32 = 0.0 vibrancy: bool = false clip_children: bool = false overlay: bool = false blocks_input: bool = true frost: f32 = 0.0 glass: ui.Glass = ui.Glass.Flat glass_rim: Option<ui.GlassRim> = Option.None gradient: Option<ui.Gradient> = Option.None }
++ struct ui.Style { direction: ui.Direction = .Inherit pad: ui.Insets = ui.Insets { left: 0.0, top: 0.0, right: 0.0, bottom: 0.0, specified: false } radius: f32 = 0.0 radii: Option<ui.CornerRadii> = Option.None squircle: bool = false corners: ui.CornerShape = ui.CornerShape.Rounded border_w: f32 = 0.0 bg: Option<ui.Color> = Option.None hover_bg: Option<ui.Color> = Option.None pressed_bg: Option<ui.Color> = Option.None border: Option<ui.Color> = Option.None hover_border: Option<ui.Color> = Option.None pressed_border: Option<ui.Color> = Option.None color: Option<ui.Color> = Option.None hover_color: Option<ui.Color> = Option.None pressed_color: Option<ui.Color> = Option.None caret_ink: Option<ui.Color> = Option.None font: ui.Font = ui.Font {} text_align: Option<ui.TextAlign> = Option.None text_trim: ui.TextTrim = ui.TextTrim.None skip_text_measure: bool = false shadow_blur: f32 = 0.0 shadow_dy: f32 = 0.0 shadow_alpha: f32 = 0.0 scale: f32 = 1.0 rotation: f32 = 0.0 anchor_x: f32 = 0.5 anchor_y: f32 = 0.5 opacity: f32 = 1.0 hover_opacity: Option<f32> = Option.None pressed_opacity: Option<f32> = Option.None inherit_hover: bool = false opacity_window: ui.OpacityWindow = ui.OpacityWindow {} transition: ui.Transition = ui.Transition.Inherit animate: bool = false fade_enter: bool = false fade_exit: bool = false snap_children: bool = false focus_for: ui.Id = ui.NO_KEY enter_dy: f32 = 0.0 vibrancy: bool = false clip_children: bool = false overlay: bool = false blocks_input: bool = true frost: f32 = 0.0 glass: ui.Glass = ui.Glass.Flat pub overscroll: ui.Overscroll = ui.Overscroll.None glass_rim: Option<ui.GlassRim> = Option.None gradient: Option<ui.Gradient> = Option.None }
+- struct ui.android.Editor { pub value: str = "" pub selection: ui.FieldSelection = ui.FieldSelection {} pub keyboard: Keyboard = .Text pub action: ReturnKey = .Done pub height: f32 = 44.0 pub max_height: f32 = 160.0 pub line_height: f32 = 22.0 pub size: f32 = 16.0 pub face: u8 = 0u8 pub rgb: u32 = 0xFFFFFFu32 pub revision: u64 = 0u64 }
++ struct ui.android.Editor { pub value: str = "" pub selection: ui.FieldSelection = ui.FieldSelection {} pub placeholder: str = "" pub hint_rgb: u32 = 0x888888u32 pub keyboard: Keyboard = .Text pub action: ReturnKey = .Done pub height: f32 = 44.0 pub max_height: f32 = 160.0 pub line_height: f32 = 22.0 pub size: f32 = 16.0 pub face: u8 = 0u8 pub rgb: u32 = 0xFFFFFFu32 pub caret_rgb: Option<u32> = .None pub spans: Vec<EditorSpan> = [] pub dock_to_ime: bool = false pub hold_ime: bool = false pub revision: u64 = 0u64 }
+- struct ui.authority.Region { x: f32 y: f32 w: f32 h: f32 lane: Lane = .Control target: Option<Target> clip_x: f32 = 0.0 clip_y: f32 = 0.0 clip_w: f32 = 0.0 clip_h: f32 = 0.0 r_tl: f32 = 0.0 r_tr: f32 = 0.0 r_br: f32 = 0.0 r_bl: f32 = 0.0 }
++ struct ui.authority.Region { degrees: f32 = 0.0 pivot_x: f32 = 0.0 pivot_y: f32 = 0.0 x: f32 y: f32 w: f32 h: f32 lane: Lane = .Control target: Option<Target> clip_x: f32 = 0.0 clip_y: f32 = 0.0 clip_w: f32 = 0.0 clip_h: f32 = 0.0 r_tl: f32 = 0.0 r_tr: f32 = 0.0 r_br: f32 = 0.0 r_bl: f32 = 0.0 }
+- struct ui.engine.DisplayedField { target: ui.authority.Target text_rect: ui.Rect align: ui.TextAlign slide_dx: f32 wide_field: bool line_w: f32 value_len: u32 }
++ struct ui.engine.DisplayedField { target: ui.authority.Target text_rect: ui.Rect align: ui.TextAlign slide_dx: f32 wide_field: bool line_w: f32 value_len: u32 priv layer: DisplayedKey }
+- struct ui.engine.DrawBands { base: LayerBand = LayerBand {} ov: LayerBand = LayerBand {} img_cur: u64 = 0u64 icon_cur: u64 = 0u64 ghost_icon_cur: u64 = 0u64 tri_cur: u64 = 0u64 ov_tri_start: u64 = 0u64 ov_tri_cur: u64 = 0u64 saw_ov_tri: bool = false tris_mixed: bool = false stroke_cur: u64 = 0u64 ov_stroke_start: u64 = 0u64 ov_stroke_cur: u64 = 0u64 saw_ov_stroke: bool = false strokes_mixed: bool = false clip_n: u64 = 0u64 }
++ struct ui.engine.DrawBands { rotation_first: u32 = 0u32 rotation_run: u64 = 0u64 base: LayerBand = LayerBand {} ov: LayerBand = LayerBand {} img_cur: u64 = 0u64 icon_cur: u64 = 0u64 ghost_icon_cur: u64 = 0u64 tri_cur: u64 = 0u64 ov_tri_start: u64 = 0u64 ov_tri_cur: u64 = 0u64 saw_ov_tri: bool = false tris_mixed: bool = false stroke_cur: u64 = 0u64 ov_stroke_start: u64 = 0u64 ov_stroke_cur: u64 = 0u64 saw_ov_stroke: bool = false strokes_mixed: bool = false clip_n: u64 = 0u64 }
+- struct ui.engine.Ephemera { hover: ui.Id press: ui.Id grip: Option<ui.authority.Pick> = .None grip_serial: u64 = 0 held_field_tap: Option<ui.authority.Pick> = .None drag: Option<ui.engine.DragGrip> = .None input_grip: Option<ui.engine.InputGrip> = .None input_hover: Option<ui.engine.InputTarget> = .None input_ancestors: Vec<ui.engine.InputTarget> = [] input_focused: Option<ui.engine.InputTarget> = .None input_focused_rect: ui.Rect = ui.Rect.zero() input_clicks: ui.engine.InputClickTracker = ui.engine.InputClickTracker {} focus: ui.Id focus_owner: Option<ui.authority.Owner> = .None pointer_focus: bool = false voice: ui.Id pointer_x: f32 pointer_y: f32 pointer: ui.engine.Pointer = .Away caret: Option<ui.engine.Caret> selection: Option<ui.engine.Selection> declared_selection: Option<ui.engine.DeclaredSelection> = .None deferred_selection: Option<ui.engine.DeclaredSelection> = .None preedit: Option<ui.engine.Preedit> preedit_bytes: Vec<u8> preedit_document: Option<ui.authority.Owner> = .None cancel_ime: bool = false scroll: Vec<ui.engine.ScrollAt> scroll_cap: u64 scroll_clock: u64 }
++ struct ui.engine.Ephemera { hover: ui.Id press: ui.Id grip: Option<ui.authority.Pick> = .None grip_serial: u64 = 0 held_field_tap: Option<ui.authority.Pick> = .None drag: Option<ui.engine.DragGrip> = .None input_grip: Option<ui.engine.InputGrip> = .None input_hover: Option<ui.engine.InputTarget> = .None input_ancestors: Vec<ui.engine.InputTarget> = [] input_focused: Option<ui.engine.InputTarget> = .None input_focused_rect: ui.Rect = ui.Rect.zero() input_clicks: ui.engine.InputClickTracker = ui.engine.InputClickTracker {} focus: ui.Id focus_owner: Option<ui.authority.Owner> = .None pointer_focus: bool = false voice: ui.Id pointer_x: f32 pointer_y: f32 pointer: ui.engine.Pointer = .Away caret: Option<ui.engine.Caret> selection: Option<ui.engine.Selection> declared_selection: Option<ui.engine.DeclaredSelection> = .None deferred_selection: Option<ui.engine.DeclaredSelection> = .None preedit: Option<ui.engine.Preedit> preedit_bytes: Vec<u8> preedit_document: Option<ui.authority.Owner> = .None cancel_ime: bool = false scroll: Vec<ui.engine.ScrollAt> scroll_cap: u64 scroll_clock: u64 pub pixel_scale: f32 = 1.0 }
+- struct ui.engine.FieldBinding { node: u32 id: ui.Id selection: ui.FieldSelection text_rev: u64 first_stop: u32 stop_count: u32 kind: ui.authority.FieldKind value_len: u32 = 0 read_only: bool = false editor: Option<EditorTarget> = .None }
++ struct ui.engine.FieldBinding { node: u32 id: ui.Id selection: ui.FieldSelection text_rev: u64 first_stop: u32 stop_count: u32 kind: ui.authority.FieldKind value_len: u32 = 0 read_only: bool = false pub input_owner: FieldBinding.InputOwner = .Scene editor: Option<EditorTarget> = .None }
+- struct ui.engine.FrameData { block: Option<u64> = .None focus: Option<ui.authority.Target> = .None focused_field: Option<ui.authority.FieldRoute> = .None focused_input: Option<FocusedInputRoute> = .None top_modal: Option<u32> = .None tabs: Vec<ui.authority.Target> scrolls: Vec<ScrollRange> editors: Vec<EditorTarget> fields: Vec<DisplayedField> drags: Vec<DisplayedRect> inputs: Vec<DisplayedRect> = [] keys: Vec<DisplayedKey> occluded: Vec<ui.Id> }
++ struct ui.engine.FrameData { block: Option<u64> = .None focus: Option<ui.authority.Target> = .None focused_field: Option<ui.authority.FieldRoute> = .None priv focused_field_layer: Option<DisplayedKey> = .None focused_input: Option<FocusedInputRoute> = .None top_modal: Option<u32> = .None tabs: Vec<ui.authority.Target> scrolls: Vec<ScrollRange> editors: Vec<EditorTarget> fields: Vec<DisplayedField> drags: Vec<DisplayedRect> inputs: Vec<DisplayedRect> = [] keys: Vec<DisplayedKey> occluded: Vec<ui.Id> }
+- struct ui.engine.HostText { handle: u64 = 0u64 fallback_adv: f32 = 7.8 fontset_rev: u64 = 0u64 }
++ struct ui.engine.HostText { handle: u64 = 0u64 path_breaks: bool = false fallback_adv: f32 = 7.8 fontset_rev: u64 = 0u64 }
+- struct ui.engine.Mark { node: u32 is_switch: bool = false is_dialog: bool = false multiline_field: bool = false field_label: Option<(u32, u32)> = Option.None decorative: bool = false draggable: bool = false input_handler: bool = false flags: u8 value_at: u32 value_len: u32 }
++ struct ui.engine.Mark { node: u32 is_switch: bool = false is_dialog: bool = false is_heading: bool = false multiline_field: bool = false field_label: Option<(u32, u32)> = Option.None decorative: bool = false draggable: bool = false input_handler: bool = false flags: u8 value_at: u32 value_len: u32 }
+- struct ui.engine.MemoEntry<Msg> { scope: ui.Id = ui.NO_KEY hash: u64 = 0 key: Vec<u8> = [] has_ix: bool = false ix: u64 = 0u64 window: u64 = 0 stamp: u64 = 0 width: f32 = 0.0 height: f32 = 0.0 reads_viewport: bool = false reads_hover: bool = false reads_measure: bool = false measure_miss: bool = false hovered: ui.Id = ui.Id.none() measure_font_epoch: u64 = 0u64 measure_fill_rev: u64 = 0u64 measure_drop_rev: u64 = 0u64 start_ord: u32 = 0u32 ord_delta: u32 = 0u32 seen: u64 = 0 ready: bool = false decl: Decl msgs: Vec<Msg> remap: Vec<u32> = [] has_extras: bool = false in_overlay: bool = false has_indexed_kinds: bool = false placeable: bool = false layout: MemoLayout = MemoLayout {} }
++ struct ui.engine.MemoEntry<Msg> { scope: ui.Id = ui.NO_KEY hash: u64 = 0 key: Vec<u8> = [] has_ix: bool = false ix: u64 = 0u64 window: u64 = 0 stamp: u64 = 0 rtl: bool = false width: f32 = 0.0 height: f32 = 0.0 reads_viewport: bool = false reads_hover: bool = false reads_measure: bool = false measure_miss: bool = false hovered: ui.Id = ui.Id.none() measure_font_epoch: u64 = 0u64 measure_fill_rev: u64 = 0u64 measure_drop_rev: u64 = 0u64 start_ord: u32 = 0u32 ord_delta: u32 = 0u32 seen: u64 = 0 ready: bool = false decl: Decl msgs: Vec<Msg> remap: Vec<u32> = [] has_extras: bool = false in_overlay: bool = false has_indexed_kinds: bool = false placeable: bool = false layout: MemoLayout = MemoLayout {} }
+- struct ui.engine.PaintTextAt { pub node: u32 pub byte_off: u32 pub byte_len: u32 x: f32 y: f32 w: f32 h: f32 shift_x: f32 shift_y: f32 fade_y: f32 size_pt: f32 color_a: f32 ink_lin: f32 rgb: [u8; 3] face: u8 align: u8 flags: u8 }
++ struct ui.engine.PaintTextAt { pub node: u32 pub byte_off: u32 pub byte_len: u32 x: f32 y: f32 w: f32 h: f32 shift_x: f32 shift_y: f32 fade_y: f32 scale: f32 size_pt: f32 run_style: u32 color_a: f32 ink_lin: f32 rgb: [u8; 3] face: u8 align: u8 flags: u8 }
+- struct ui.engine.ScrollAt { id: ui.Id, y: ui.engine.Sprung, touched: u64 = 0u64 }
++ struct ui.engine.ScrollAt { id: ui.Id y: ui.engine.Sprung touched: u64 = 0u64 pub stretch: ui.engine.StretchPair = ui.engine.StretchPair {} }
+- struct ui.engine.ScrollRange { key: u64, height: f32, most: f32 }
++ struct ui.engine.ScrollRange { key: u64, height: f32, most: f32, pub overscroll: ui.Overscroll = ui.Overscroll.None }
+- struct ui.engine.Shown { id: Vec<ui.Id> kind: Vec<ui.engine.Kind> laid: Vec<ui.Rect> presented: Vec<ui.Rect> clip: Vec<ui.Rect> clip_radii: Vec<[f32; 4]> = [] alpha: Vec<f32> state: Vec<u8> style: Vec<ui.Style> tags: Vec<ui.engine.Share> clips: Vec<ui.Rect> clip_slot_radii: Vec<[f32; 4]> = [] live: Vec<ui.engine.StrokeInst> lives: Vec<ui.canvas.Rec> surfaces: Vec<ui.engine.SurfacePlacement> = [] tris: Vec<ui.engine.TriInst> = [] tri_nodes: Vec<u32> = [] field_slides: Vec<ui.engine.TextSlide> = [] field_paints: Vec<ui.engine.PaintAt> = [] field_text: Vec<u8> = [] field_preedit_node: u32 = ui.NO_NODE ime_cursor: ui.ImeCursor = ui.ImeCursor.inactive() fade_texts: Vec<ui.engine.FadeText> = [] fade_icons: Vec<ui.engine.FadeIcon> = [] fade_bytes: Vec<u8> = [] ghost_payload: Vec<u32> = [] ghost_texts_from: u32 = 0u32 ghost_icons_from: u32 = 0u32 ghost_bytes_from: u32 = 0u32 fade_texts_cap: u64 = 0u64 fade_icons_cap: u64 = 0u64 fade_bytes_cap: u64 = 0u64 ghost_payload_cap: u64 = 0u64 exiting_from: u32 fade_exit_count: u64 = 0u64 focus_anchor: u32 = ui.NO_NODE focus_visible: bool = false has_hover_effects: bool = false cancel_ime: bool = false moving: bool = false scrolling: bool = false bounds_settled: bool = false priv cell_medium: bool = false ghost_cap: u64 }
++ struct ui.engine.Shown { rotation_supported: bool = false rotation_from: u64 = std.u64.MAX rotation_end: u64 = 0u64 id: Vec<ui.Id> kind: Vec<ui.engine.Kind> laid: Vec<ui.Rect> presented: Vec<ui.Rect> scales: Vec<f32> priv scales_y: Vec<f32> clip: Vec<ui.Rect> clip_radii: Vec<[f32; 4]> = [] alpha: Vec<f32> state: Vec<u8> style: Vec<ui.Style> tags: Vec<ui.engine.Share> clips: Vec<ui.Rect> clip_slot_radii: Vec<[f32; 4]> = [] live: Vec<ui.engine.StrokeInst> lives: Vec<ui.canvas.Rec> surfaces: Vec<ui.engine.SurfacePlacement> = [] tris: Vec<ui.engine.TriInst> = [] tri_nodes: Vec<u32> = [] field_slides: Vec<ui.engine.TextSlide> = [] field_paints: Vec<ui.engine.PaintAt> = [] field_text: Vec<u8> = [] field_preedit_node: u32 = ui.NO_NODE ime_cursor: ui.ImeCursor = ui.ImeCursor.inactive() fade_texts: Vec<ui.engine.FadeText> = [] fade_icons: Vec<ui.engine.FadeIcon> = [] fade_bytes: Vec<u8> = [] ghost_payload: Vec<u32> = [] ghost_texts_from: u32 = 0u32 ghost_icons_from: u32 = 0u32 ghost_bytes_from: u32 = 0u32 fade_texts_cap: u64 = 0u64 fade_icons_cap: u64 = 0u64 fade_bytes_cap: u64 = 0u64 ghost_payload_cap: u64 = 0u64 exiting_from: u32 fade_exit_count: u64 = 0u64 focus_anchor: u32 = ui.NO_NODE focus_visible: bool = false has_hover_effects: bool = false cancel_ime: bool = false moving: bool = false scrolling: bool = false bounds_settled: bool = false priv cell_medium: bool = false ghost_cap: u64 }
+- struct ui.ios.Surface<Msg> { window: ui.Scene<Msg> shell: ui.Window platform_semantics: bool = true priv last_a11y_focus: ui.Id = ui.Id.none() priv revealed_focus: ui.Id = ui.Id.none() priv revealed_h: f32 = 0.0 priv expanded_text: Vec<u8> = [] priv expanded_runs: Vec<ui.engine.TextRun> = [] priv unshown: bool = false }
++ struct ui.ios.Surface<Msg> { window: ui.Scene<Msg> shell: ui.Window platform_semantics: bool = true priv last_a11y_focus: ui.Id = ui.Id.none() priv revealed_focus: ui.Id = ui.Id.none() priv revealed_h: f32 = 0.0 priv expanded_text: Vec<u8> = [] priv expanded_runs: Vec<ui.engine.TextRun> = [] priv unshown: bool = false path_breaks: bool = false }
+- struct ui.terminal.PaneState { term: vt.Terminal, snap: vt.Snapshot, snap_palette: vt.Palette, snap_theme: Theme, snap_reverse_video: bool, snap_bidi_implicit: bool, snap_width_method: ui.tokens.WidthMethod, snap_top_continued: bool, priv snap_evicted_rows: u64, snap_cwd: str, priv snap_title: str, snap_unmerged_ri: Vec<u64>, snap_wide_pua: Vec<u64>, snap_dirty: bool, priv deferred_find_flush: bool, theme: Theme, priv theme_kind: ThemeKind, metrics: CellMetrics, priv view_h_pt: f32, selection: Option<vt.Selection>, sel_line_range: Option<(u64, u64)>, selection_from_hold: bool, priv held_sel_row_ids: Option<(vt.RowId, vt.RowId)>, priv held_anchor_row_id: Option<vt.RowId>, priv published_selection_text: Option<str>, priv published_selection_html: Option<str>, focused: bool, overlay: Overlay, priv safepaste_entry_focused: bool = false, priv safepaste_focus_pending: bool = false, priv safepaste_mouse_release: Option<PendingMouseRelease> = .None, priv safepaste_held_mouse: Option<vt.MouseButton> = .None, find_dirty: bool, find_dirty_since_ns: u64, drag: DragState, priv drag_last_x_pt: f32, priv drag_last_y_pt: f32, priv last_edge_scroll_ns: Option<u64>, last_mouse_cell: Option<(u64, u64)>, hover: Option<HoverLink>, ime: ImeState, priv password_input: bool, last_activity_ns: u64, blink_epoch_ns: u64, cursor_blink_on: bool, priv compress_pending: bool, priv compressed_since_trim: bool, priv last_compress_ns: Option<u64>, priv last_tick_compressed: u64, sync_hold_since_ns: Option<u64>, pending_resize: Option<vt.GridSize>, pending_resize_at_ns: Option<u64>, platform: HostPlatform, option_as_alt: vt.OptionAsAlt, min_contrast: f32, font_size_pt: f32, scrollback_lines: u64 = se_DEFAULT_SCROLLBACK_LINES, mono_face: u8, bold_face: u8, italic_face: u8, bold_italic_face: u8 = ui.FACE_MONO, pub color_emoji_icons: bool = false, pub bg_alpha: f32 = 1.0, pub dim_alpha: f32 = 0.0, pub cursor_blink_enabled: bool = true, pub copy_on_select: bool = false, pub bidi_enabled: bool = false, pub bidi_direction: vt.BidiDirection = .Ltr, media: MediaSnapshot, media_cache: MediaCache, priv kitty_anim: KittyAnimTracker, selection_bg_override: Option<Srgb>, selection_fg_override: Option<Srgb>, priv live_selection_bg_override: Option<Srgb>, priv live_selection_fg_override: Option<Srgb>, priv live_fg_color: Srgb, priv reported_pixel_size: Option<vt.PixelSize>, dirty: bool }
++ struct ui.terminal.PaneState { term: vt.Terminal, snap: vt.Snapshot, snap_palette: vt.Palette, snap_theme: Theme, snap_reverse_video: bool, snap_bidi_implicit: bool, snap_width_method: ui.tokens.WidthMethod, snap_top_continued: bool, priv snap_evicted_rows: u64, snap_cwd: str, priv snap_title: str, snap_unmerged_ri: Vec<u64>, snap_wide_pua: Vec<u64>, priv snap_prompts: Vec<PromptEntry>, snap_dirty: bool, priv deferred_find_flush: bool, theme: Theme, priv theme_kind: ThemeKind, metrics: CellMetrics, priv view_width_pt: f32, priv view_h_pt: f32, priv scrollbar: ScrollbarPhase = .Hidden, selection: Option<vt.Selection>, sel_line_range: Option<(u64, u64)>, selection_from_hold: bool, priv held_sel_row_ids: Option<(vt.RowId, vt.RowId)>, priv held_anchor_row_id: Option<vt.RowId>, priv published_selection_text: Option<str>, priv published_selection_html: Option<str>, focused: bool, overlay: Overlay, priv safepaste_entry_focused: bool = false, priv safepaste_focus_pending: bool = false, priv safepaste_mouse_release: Option<PendingMouseRelease> = .None, priv safepaste_held_mouse: Option<vt.MouseButton> = .None, find_dirty: bool, find_dirty_since_ns: u64, drag: DragState, priv drag_last_x_pt: f32, priv drag_last_y_pt: f32, priv last_edge_scroll_ns: Option<u64>, last_mouse_cell: Option<(u64, u64)>, hover: Option<HoverLink>, ime: ImeState, priv password_input: bool, last_activity_ns: u64, blink_epoch_ns: u64, cursor_blink_on: bool, priv compress_pending: bool, priv compressed_since_trim: bool, priv last_compress_ns: Option<u64>, priv last_tick_compressed: u64, sync_hold_since_ns: Option<u64>, pending_resize: Option<vt.GridSize>, pending_resize_at_ns: Option<u64>, platform: HostPlatform, option_as_alt: vt.OptionAsAlt, min_contrast: f32, font_size_pt: f32, scrollback_lines: u64 = se_DEFAULT_SCROLLBACK_LINES, mono_face: u8, bold_face: u8, italic_face: u8, bold_italic_face: u8 = ui.FACE_MONO, pub color_emoji_icons: bool = false, pub bg_alpha: f32 = 1.0, pub dim_alpha: f32 = 0.0, pub cursor_blink_enabled: bool = true, pub copy_on_select: bool = false, pub bidi_enabled: bool = false, pub bidi_direction: vt.BidiDirection = .Ltr, media: MediaSnapshot, media_cache: MediaCache, priv kitty_anim: KittyAnimTracker, selection_bg_override: Option<Srgb>, selection_fg_override: Option<Srgb>, priv live_selection_bg_override: Option<Srgb>, priv live_selection_fg_override: Option<Srgb>, priv live_fg_color: Srgb, priv reported_pixel_size: Option<vt.PixelSize>, dirty: bool }
+- struct vt.PromptMarks { priv entries: Vec<PromptMark>, priv seqs: Vec<u64>, priv head: u64, priv count: u64, priv mask: u64, priv mono: bool, priv next_seq: u64 }
++ struct vt.PromptMarks { priv entries: Vec<PromptMark>, priv seqs: Vec<u64>, priv exit_codes: Vec<Option<i32>>, priv head: u64, priv count: u64, priv mask: u64, priv mono: bool, priv next_seq: u64, priv last_prompt_seq: u64, priv last_prompt_hint: u64 }
+- struct vt.SavedCursor { pub row: u64, pub col: u64, pub style: Style, pub origin: bool, pub pending_wrap: bool, pub g0: Charset, pub g1: Charset, pub active_charset: CharsetSlot }
++ struct vt.SavedCursor { pub row: u64, pub col: u64, pub style: Style, pub protected: bool, pub origin: bool, pub pending_wrap: bool, pub g0: Charset, pub g1: Charset, pub g2: Charset, pub g3: Charset, pub active_charset: CharsetSlot, pub single_shift: Option<SingleShift> }
+- struct vt.Screen { pub pages: PageList, pub rows: u64, pub cols: u64, pub max_bytes: u64, pub has_scrollback: bool, pub cursor: Cursor, pub saved: Option<SavedCursor>, pub scroll_top: u64, pub scroll_bottom: u64, pub scroll_left: u64, pub scroll_right: u64, pub scroll_offset: u64, pub dirty: Vec<u64>, pub dirty_any: bool, pub all_dirty: bool, pub generation: u64, pub evicted_rows: u64, pub reflow_gen: u64, pub tabs: Vec<u64>, pub style: Style, pub semantic: SemanticKind, pub cached_style_id: u16, pub cached_page_id: u32, pub cached_page_epoch: u64, pub cached_ascii_base: u64, pub cached_erase_raw: u64, pub active_link: Option<Hyperlink>, pub cached_link: LinkCache, pub cached_link_page_id: u32, pub cached_link_epoch: u64, pub g0: Charset, pub g1: Charset, pub active_charset: CharsetSlot, pub last_cp: u32, pub cached_row: Option<RowLoc>, pub kitty: KittyStack, pub marks: PromptMarks, pub selection: Option<Selection>, pub in_feed_batch: bool, pub has_double_width: bool, priv sc_styles: [Style; 8], priv sc_ids: [u16; 8], priv sc_page_id: u32, priv sc_page_epoch: u64, priv compress_work: Option<CompressWork> }
++ struct vt.Screen { pub pages: PageList, pub rows: u64, pub cols: u64, pub max_bytes: u64, pub has_scrollback: bool, pub cursor: Cursor, pub saved: Option<SavedCursor>, pub scroll_top: u64, pub scroll_bottom: u64, pub scroll_left: u64, pub scroll_right: u64, pub scroll_offset: u64, pub dirty: Vec<u64>, pub dirty_any: bool, pub all_dirty: bool, pub generation: u64, pub evicted_rows: u64, pub reflow_gen: u64, pub tabs: Vec<u64>, pub style: Style, pub semantic: SemanticKind, pub protected: bool, pub cached_style_id: u16, pub cached_page_id: u32, pub cached_page_epoch: u64, pub cached_ascii_base: u64, pub cached_erase_raw: u64, pub active_link: Option<Hyperlink>, pub cached_link: LinkCache, pub cached_link_page_id: u32, pub cached_link_epoch: u64, pub g0: Charset, pub g1: Charset, pub g2: Charset, pub g3: Charset, pub active_charset: CharsetSlot, pub single_shift: Option<SingleShift>, pub last_cp: u32, pub cached_row: Option<RowLoc>, pub kitty: KittyStack, pub marks: PromptMarks, pub selection: Option<Selection>, pub in_feed_batch: bool, pub has_double_width: bool, priv sc_styles: [Style; 8], priv sc_ids: [u16; 8], priv sc_page_id: u32, priv sc_page_epoch: u64, priv compress_work: Option<CompressWork> }
+- struct vt.TermSink { pub title_str: str, pub icon_str: str, pub cwd_str: str, pub events: Vec<Event>, pub reply_count: u64, pub other_count: u64, pub tmux_count: u64, pub kitty_last_pruned: u64, pub action: ScreenAction, pub pending_dec: [u16; 32], pub pending_dec_len: u8, pub pending_dec_on: bool, priv kitty_allow_external_pause: bool, priv kitty_pending_transfer: Option<KgPendingTransfer>, priv kitty_pending_request: Option<KittyTransferRequest>, pub kitty: KittyGraphicsStore, pub glyphs: GlyphGlossary }
++ struct vt.TermSink { pub title_str: str, pub icon_str: str, pub cwd_str: str, pub events: Vec<Event>, pub reply_count: u64, pub other_count: u64, pub tmux_count: u64, pub kitty_last_pruned: u64, pub action: ScreenAction, pub pending_dec: [u16; 32], pub pending_dec_len: u8, pub pending_dec_on: bool, priv has_progress: bool, priv has_pointer_shape: bool, priv kitty_allow_external_pause: bool, priv kitty_pending_transfer: Option<KgPendingTransfer>, priv kitty_pending_request: Option<KittyTransferRequest>, pub kitty: KittyGraphicsStore, pub glyphs: GlyphGlossary }
+
+## Added (588)
++ const html.MAX_ENTITY_NAME_LEN: u64 = 31
++ const html.MAX_ENTITY_UTF8_LEN: u64 = 6
++ const math.tex.MAX_EXPANDED_BYTES: u64 = MAX_INPUT_BYTES
++ const math.tex.MAX_GLYPH_VARIANTS: u64 = 256
++ const math.tex.MAX_MACRO_DEPTH: u64 = 16
++ const math.tex.MAX_MACRO_EXPANSIONS: u64 = 256
++ const mcp.DEFAULT_MAX_IN_FLIGHT: u64 = 64
++ const mcp.DEFAULT_MAX_MESSAGE_BYTES: u64 = 4_194_304
++ const mcp.ERROR_RESOURCE_NOT_FOUND: i32 = -32002
++ const mcp.ERROR_UNSUPPORTED_PROTOCOL_VERSION: i32 = -32022
++ const mcp.stdio.DEFAULT_READ_CHUNK_BYTES: u64 = 65_536
++ const std.draw.MAX_STR_SCALARS: u64 = 32
++ const std.f16.INF: u16 = 0x7c00
++ const std.f16.SIGN: u16 = 0x8000
++ const std.os.ECANCELED: i32 = os_errno(50)
++ const std.os.STATX_BTIME: u32 = 2048u32
++ const ui.android.BACK_CANCEL: u32 = 6u32
++ const ui.android.BACK_COMMIT: u32 = 5u32
++ const ui.android.BACK_PROGRESS: u32 = 3u32
++ const ui.android.BACK_START: u32 = 2u32
++ const ui.android.EDITOR_SPAN_MEDIUM: u32 = 1u32
++ const ui.android.EV_BACK: u32 = 267u32
++ const ui.android.EV_IME: u32 = 268u32
++ const ui.android.REQ_BACK_PREVIEW: u32 = 128u32
++ const ui.android.REQ_STOP_FLING: u32 = REQ_CAPTURE
++ const ui.engine.HOST_KEY_INSERT: i32 = 63271
++ const ui.engine.STRETCH_ABSORB_VEL_ADJUST: f32 = 13.0
++ const ui.engine.STRETCH_FLING_DESTRETCH: f32 = 4.0
++ const ui.engine.STRETCH_MIN_PULL_PX: f32 = 0.5
++ enum git.internal.FileMode { Track Ignore }
++ enum html.DecodeContext { Data, Attribute }
++ enum html.Error { UnsafeUrl { value: str }, DisallowedHole { context: str }, InvalidTag { tag: str }, InvalidAttr { name: str }, InvalidCss { value: str }, InvalidMediaType { value: str }, MalformedTemplate { at: u64 } }
++ enum math.tex.MathMetrics.Axis { Vertical Horizontal }
++ enum math.tex.Node.Alignment { Center Left Right }
++ enum math.tex.Node.ArrowDirection { Left Right }
++ enum math.tex.Node.CancelKind { Up Down Cross }
++ enum math.tex.Node.ColumnEntry { Column { align: Node.Alignment } Rule }
++ enum math.tex.Node.DelimiterSize { Big Large Larger Largest }
++ enum math.tex.Node.DimensionUnit { Point BigPoint Pica Inch Centimeter Millimeter Pixel Em Ex MathUnit }
++ enum math.tex.Node.PhantomKind { Full Horizontal Vertical }
++ enum math.tex.Node.StackPosition { Over Under }
++ enum math.tex.Tag.Style { Parenthesized Bare }
++ enum mcp.CachePolicy.Scope { Private Public }
++ enum mcp.ChangePolicy { Fixed Notify }
++ enum mcp.Content { Text { text: str } Image { data_base64: str, mime_type: str } Audio { data_base64: str, mime_type: str } Resource { resource: Resource.Contents } ResourceLink { uri: str name: str description: Option<str> = .None mime_type: Option<str> = .None } }
++ enum mcp.Error.Kind { InvalidSchema InvalidJsonObject EmptyName DuplicateTool DuplicateResource DuplicateTemplate DuplicatePrompt InvalidConfig }
++ enum mcp.Event { Initialized { version: Version, client: Implementation } CallTool { call: Tool.Call } ListResources { request: ListRequest } ReadResource { request: Resource.Read } ListPrompts { request: ListRequest } GetPrompt { request: Prompt.Get } Cancelled { call: Option<CallId>, request_id: jsonrpc.Id, reason: Option<str> } LogLevelChanged { level: LogLevel } }
++ enum mcp.LineFramer.End { Line TooLong Empty }
++ enum mcp.LineFramer.Step { Line { consumed: u64 } TooLong { consumed: u64 } NeedMore }
++ enum mcp.ListKind { Tools Resources Prompts }
++ enum mcp.LogLevel { Debug Info Notice Warning Error Critical Alert Emergency }
++ enum mcp.LoggingPolicy { Disabled Enabled { initial: LogLevel } }
++ enum mcp.Outbound.Kind { ImmediateReply Reply { call: CallId } CallNotification { call: CallId } Notification }
++ enum mcp.Phase { Uninitialized Initializing { version: Version, client: Implementation } Ready { version: Version, client: Implementation } }
++ enum mcp.Progress.Token { Int { value: i64 } Str { value: str } }
++ enum mcp.Prompt.Source { Disabled Static { items: Vec<Prompt> } Dynamic }
++ enum mcp.ReplyStatus { Queued Cancelled Unknown }
++ enum mcp.Resource.Contents { Text { uri: str, mime_type: Option<str> = .None, text: str } Blob { uri: str, mime_type: Option<str> = .None, blob_base64: str } }
++ enum mcp.Resource.Source { Disabled Static { items: Vec<Resource> } Dynamic }
++ enum mcp.Role { User Assistant }
++ enum mcp.Tool.Status { Ok Error }
++ enum mcp.Version { V2025_06_18 V2025_11_25 V2026_07_28 }
++ enum mcp.Version.Era { Handshake Modern }
++ enum mcp.stdio.Error.Kind { Io EmbeddedNewline InvalidConfig }
++ enum mcp.stdio.StopReason { Running Eof BrokenPipe }
++ enum mermaid.SeqArrow { None Filled Open Cross }
++ enum mermaid.SeqBlockKind { Loop Alt Opt Par Critical Break Rect }
++ enum mermaid.SeqEvent { Message { from: u32 to: u32 dotted: bool head_from: SeqArrow head_to: SeqArrow label: str activate_to: bool deactivate_from: bool } Note { pos: SeqNotePos from: u32 to: u32 text: str } Activate { who: u32 } Deactivate { who: u32 } BlockStart { kind: SeqBlockKind, label: str, fill: Option<color.Rgba> } BlockDivider { label: str } BlockEnd }
++ enum mermaid.SeqNotePos { LeftOf RightOf Over }
++ enum std.sys.Fs.Lock.Kind { Shared, Exclusive }
++ enum std.tape.ShrinkCursor.Stage { Seed, Reduce, Reframe, Done }
++ enum std.url.QueryEncoding { Form, Percent }
++ enum ui.Direction { Inherit, LeftToRight, RightToLeft }
++ enum ui.Overscroll { None Stretch }
++ enum ui.android.EditResult { Ignored Applied Conflict { revision: u64, value: str, selection: ui.FieldSelection } }
++ enum ui.engine.FieldBinding.InputOwner { Scene Platform }
++ enum ui.engine.StretchPhase { Idle Pull Recede }
++ enum vt.ProgressState { Hidden, Normal, Error, Indeterminate, Paused }
++ enum vt.SingleShift { G2, G3 }
++ fn audio.Chord.count(chord: Chord) -> u8
++ fn git.internal.check_worktree_entry_at(abs_path: str, ix: git.index.Index, idx: u64, index_mtime_s: i64, file_mode: git.internal.FileMode,) -> Option<FileDiff> needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
++ fn git.internal.default_file_mode() -> git.internal.FileMode
++ fn git.internal.repo_file_mode(repo: Repo,) -> git.internal.FileMode needs { std.sys.Fs } fails { Error, std.sys.IoError }
++ fn html.Attr.error(a: Attr) -> Option<Error>
++ fn html.Attr.is_empty(a: Attr) -> bool
++ fn html.Attr.raw_trusted(name: str, value: str) -> Attr
++ fn html.Attrs.aria(move a: Attrs, key: str, value: str) -> Attrs
++ fn html.Attrs.class(move a: Attrs, name: str) -> Attrs
++ fn html.Attrs.class_if(move a: Attrs, name: str, on: bool) -> Attrs
++ fn html.Attrs.css_var(move a: Attrs, name: str, value: Css.Value) -> Attrs
++ fn html.Attrs.data(move a: Attrs, key: str, value: str) -> Attrs
++ fn html.Attrs.error(a: Attrs) -> Option<Error>
++ fn html.Attrs.flag(move a: Attrs, name: str, on: bool = true) -> Attrs
++ fn html.Attrs.is_empty(a: Attrs) -> bool
++ fn html.Attrs.json<T: std.Json>(move a: Attrs, name: str, value: T) -> Attrs
++ fn html.Attrs.merge(move base: Attrs, other: Attrs) -> Attrs
++ fn html.Attrs.new() -> Attrs
++ fn html.Attrs.raw_trusted(move a: Attrs, name: str, value: str) -> Attrs
++ fn html.Attrs.set(move a: Attrs, name: str, value: str) -> Attrs
++ fn html.Attrs.set_if_some(move a: Attrs, name: str, value: Option<str>) -> Attrs
++ fn html.Attrs.set_strict(move a: Attrs, name: str, value: str) -> Attrs fails { Error }
++ fn html.Attrs.srcdoc(move a: Attrs, doc: Html) -> Attrs
++ fn html.Attrs.srcset(move a: Attrs, srcset: Srcset, name: str = "srcset") -> Attrs
++ fn html.Attrs.style(move a: Attrs, style: Style) -> Attrs
++ fn html.Attrs.url(move a: Attrs, name: str, url: Url) -> Attrs
++ fn html.Buffer.as_bytes(b: Buffer) -> [u8]
++ fn html.Buffer.attr(mut b: Buffer, name: str, value: str) -> bool
++ fn html.Buffer.attr_url(mut b: Buffer, name: str, value: str) -> bool
++ fn html.Buffer.clear(mut b: Buffer)
++ fn html.Buffer.close(mut b: Buffer, tag: str)
++ fn html.Buffer.comment(mut b: Buffer, text: str)
++ fn html.Buffer.css_string(mut b: Buffer, s: str)
++ fn html.Buffer.doctype(mut b: Buffer)
++ fn html.Buffer.element(mut b: Buffer, tag: str, attrs: [(str, str)], text: str)
++ fn html.Buffer.element_with(mut b: Buffer, tag: str, head: (mut Tag) -> (), body: (mut Buffer) -> () fails E,) fails E
++ fn html.Buffer.error(b: Buffer) -> Option<Error>
++ fn html.Buffer.f64(mut b: Buffer, n: f64, decimals: Option<u8> = .None)
++ fn html.Buffer.finish(move b: Buffer) -> Html
++ fn html.Buffer.finish_strict(move b: Buffer) -> Html fails { Error }
++ fn html.Buffer.html(mut b: Buffer, h: Html)
++ fn html.Buffer.i64(mut b: Buffer, n: i64)
++ fn html.Buffer.is_empty(b: Buffer) -> bool
++ fn html.Buffer.js_string(mut b: Buffer, s: str)
++ fn html.Buffer.js_value<T: std.Json>(mut b: Buffer, v: T)
++ fn html.Buffer.json_script<T: std.Json>(mut b: Buffer, media_type: str, value: T, attrs: Attrs = Attrs.new(),)
++ fn html.Buffer.len(b: Buffer) -> u64
++ fn html.Buffer.mark(b: Buffer) -> Buffer.Mark
++ fn html.Buffer.new() -> Buffer
++ fn html.Buffer.open(mut b: Buffer, tag: str, attrs: [(str, str)])
++ fn html.Buffer.raw_trusted(mut b: Buffer, s: str)
++ fn html.Buffer.render<T: Render>(mut b: Buffer, value: T)
++ fn html.Buffer.rollback(mut b: Buffer, mark: Buffer.Mark) -> bool
++ fn html.Buffer.script(mut b: Buffer, js: Js, attrs: Attrs = Attrs.new())
++ fn html.Buffer.script_src(mut b: Buffer, src: Url, attrs: Attrs = Attrs.new())
++ fn html.Buffer.style(mut b: Buffer, css: Css, attrs: Attrs = Attrs.new())
++ fn html.Buffer.text(mut b: Buffer, s: str)
++ fn html.Buffer.to_str(b: Buffer) -> str
++ fn html.Buffer.u64(mut b: Buffer, n: u64)
++ fn html.Buffer.void_element(mut b: Buffer, tag: str, attrs: [(str, str)])
++ fn html.Buffer.void_element_with(mut b: Buffer, tag: str, head: (mut Tag) -> ())
++ fn html.Buffer.with_capacity(capacity: u64) -> Buffer
++ fn html.Buffer.with_rollback(mut b: Buffer, body: (mut Buffer) -> () fails E) fails E
++ fn html.Css.Value.as_str(v: Css.Value) -> view str
++ fn html.Css.Value.deg(n: f32) -> Css.Value
++ fn html.Css.Value.em(n: f32) -> Css.Value
++ fn html.Css.Value.hex(s: str) -> Css.Value fails { Error }
++ fn html.Css.Value.in(n: f32) -> Css.Value
++ fn html.Css.Value.into_str(move v: Css.Value) -> str
++ fn html.Css.Value.is_empty(v: Css.Value) -> bool
++ fn html.Css.Value.keyword(s: str) -> Css.Value fails { Error }
++ fn html.Css.Value.list(items: [Css.Value]) -> Css.Value
++ fn html.Css.Value.mm(n: f32) -> Css.Value
++ fn html.Css.Value.ms(n: f32) -> Css.Value
++ fn html.Css.Value.number(n: f32) -> Css.Value
++ fn html.Css.Value.oklch(l: f32, c: f32, h: f32, a: f32 = 1.0) -> Css.Value
++ fn html.Css.Value.percent(n: f32) -> Css.Value
++ fn html.Css.Value.pt(n: f32) -> Css.Value
++ fn html.Css.Value.px(n: f32) -> Css.Value
++ fn html.Css.Value.rem(n: f32) -> Css.Value
++ fn html.Css.Value.rgb(r: u8, g: u8, b: u8, a: f32 = 1.0) -> Css.Value
++ fn html.Css.Value.str(s: str) -> Css.Value
++ fn html.Css.Value.url(url: Url) -> Css.Value
++ fn html.Css.Value.var_ref(name: str) -> Css.Value fails { Error }
++ fn html.Css.Value.vh(n: f32) -> Css.Value
++ fn html.Css.Value.vw(n: f32) -> Css.Value
++ fn html.Css.as_str(v: Css) -> view str
++ fn html.Css.empty() -> Css
++ fn html.Css.from_style(s: Style) -> Css
++ fn html.Css.into_str(move v: Css) -> str
++ fn html.Css.is_empty(v: Css) -> bool
++ fn html.Css.join(parts: [Css]) -> Css
++ fn html.Css.layer(name: str, css: Css) -> Css fails { Error }
++ fn html.Css.layer_order(names: [str]) -> Css fails { Error }
++ fn html.Css.raw_trusted(move s: str) -> Css
++ fn html.Css.vars(selector: str, vars: [(str, Css.Value)]) -> Css fails { Error }
++ fn html.Html.as_str(v: Html) -> view str
++ fn html.Html.concat(parts: [Html]) -> Html
++ fn html.Html.empty() -> Html
++ fn html.Html.into_str(move v: Html) -> str
++ fn html.Html.is_empty(v: Html) -> bool
++ fn html.Html.raw_trusted(move s: str) -> Html
++ fn html.Interpolator.finish(move b: Interpolator) -> Html
++ fn html.Interpolator.finish_strict(move b: Interpolator) -> Html fails { Error }
++ fn html.Interpolator.html(mut b: Interpolator, h: Html)
++ fn html.Interpolator.lit(mut b: Interpolator, chunk: str)
++ fn html.Interpolator.record_error(mut b: Interpolator, move err: Error)
++ fn html.Interpolator.text(mut b: Interpolator, s: str)
++ fn html.Interpolator.val<T: Render>(mut b: Interpolator, value: T)
++ fn html.Interpolator.with_buffer(mut b: Interpolator, body: (mut Buffer) -> ())
++ fn html.Js.as_str(v: Js) -> view str
++ fn html.Js.into_str(move v: Js) -> str
++ fn html.Js.is_empty(v: Js) -> bool
++ fn html.Js.raw_trusted(move s: str) -> Js
++ fn html.Render.render_into(v: Self, mut b: Interpolator)
++ fn html.Srcset.as_str(s: Srcset) -> view str
++ fn html.Srcset.density(move s: Srcset, url: Url, density: f32) -> Srcset
++ fn html.Srcset.into_str(move s: Srcset) -> str
++ fn html.Srcset.is_empty(s: Srcset) -> bool
++ fn html.Srcset.new() -> Srcset
++ fn html.Srcset.width(move s: Srcset, url: Url, width_px: u32) -> Srcset
++ fn html.Style.is_empty(s: Style) -> bool
++ fn html.Style.merge(move s: Style, other: Style) -> Style
++ fn html.Style.new() -> Style
++ fn html.Style.set(move s: Style, property: str, value: Css.Value) -> Style
++ fn html.Style.var(move s: Style, name: str, value: Css.Value) -> Style
++ fn html.Tag.attr(mut t: Tag, name: str, value: str)
++ fn html.Tag.attrs(mut t: Tag, attrs: Attrs)
++ fn html.Tag.flag(mut t: Tag, name: str, on: bool = true)
++ fn html.Tag.url(mut t: Tag, name: str, url: Url)
++ fn html.Url.as_str(v: Url) -> view str
++ fn html.Url.from_cid(id: str) -> Url fails { Error }
++ fn html.Url.from_data(media_type: str, bytes: [u8]) -> Url fails { Error }
++ fn html.Url.into_str(move v: Url) -> str
++ fn html.Url.invalid() -> Url
++ fn html.Url.is_empty(v: Url) -> bool
++ fn html.Url.parse(s: str) -> Url fails { Error }
++ fn html.Url.parse_local(s: str) -> Url fails { Error }
++ fn html.Url.raw_trusted(move s: str) -> Url
++ fn html.Url.with_query(move base: Url, query: [(str, str)]) -> Url
++ fn html.attr(name: str, value: str) -> Attr
++ fn html.attr_if(name: str, value: str, on: bool) -> Option<Attr>
++ fn html.attr_if_some(name: str, value: Option<str>) -> Option<Attr>
++ fn html.attr_strict(name: str, value: str) -> Attr fails { Error }
++ fn html.begin(holes: u64, static_bytes: u64) -> Interpolator
++ fn html.build(body: (mut Buffer) -> () fails E) -> Html fails E
++ fn html.classes(items: [(str, bool)]) -> str
++ fn html.comment(text: str) -> Html
++ fn html.decode_entities(s: str) -> str
++ fn html.decode_entities_in(s: str, context: DecodeContext) -> str
++ fn html.decode_entities_into(src: [u8], context: DecodeContext, mut out: std.bytes.Bytes)
++ fn html.each<T>(xs: [T], f: T -> Html fails E) -> Html fails E
++ fn html.each_indexed<T>(xs: [T], f: (T, u64) -> Html fails E) -> Html fails E
++ fn html.escape_attr(s: str) -> str
++ fn html.escape_attr_into(s: str, mut out: std.bytes.Bytes)
++ fn html.escape_attr_unquoted_into(s: str, mut out: std.bytes.Bytes)
++ fn html.escape_css_string(s: str) -> str
++ fn html.escape_css_string_into(s: str, mut out: std.bytes.Bytes)
++ fn html.escape_css_value(s: str) -> str fails { Error }
++ fn html.escape_css_value_into(s: str, mut out: std.bytes.Bytes) fails { Error }
++ fn html.escape_js_string(s: str) -> str
++ fn html.escape_js_string_into(s: str, mut out: std.bytes.Bytes)
++ fn html.escape_js_value<T: std.Json>(v: T) -> str
++ fn html.escape_js_value_into<T: std.Json>(v: T, mut out: std.bytes.Bytes)
++ fn html.escape_text(s: str) -> str
++ fn html.escape_text_into(s: str, mut out: std.bytes.Bytes)
++ fn html.escape_url(s: str) -> str
++ fn html.escape_url_into(s: str, mut out: std.bytes.Bytes)
++ fn html.flag(name: str, on: bool = true) -> Option<Attr>
++ fn html.format_f64(n: f64, decimals: u8) -> str
++ fn html.format_message(pattern: str, slots: [(str, Html)]) -> Html
++ fn html.is_safe_css_value(s: str) -> bool
++ fn html.is_safe_url(s: str) -> bool
++ fn html.is_valid_attr_name(name: str) -> bool
++ fn html.join<T: Render>(xs: [T], separator: Html) -> Html
++ fn html.json<T: std.Json>(value: T) -> Json
++ fn html.named_entity_into(name: [u8], mut out: [u8]) -> u64
++ fn html.strict.Interpolator.finish(move b: Interpolator) -> html.Html fails { html.Error }
++ fn html.strict.Interpolator.lit(mut b: Interpolator, chunk: str)
++ fn html.strict.Interpolator.val<T: html.Render>(mut b: Interpolator, value: T)
++ fn html.strict.begin(holes: u64, static_bytes: u64) -> Interpolator
++ fn html.when(condition: bool, f: () -> Html fails E) -> Html fails E
++ fn http.H2Conn.expects_continue(c: H2Conn, id: u32) -> bool
++ fn http.H2Conn.send_continue(mut c: H2Conn, id: u32, mut out: std.bytes.Bytes) fails { H2Error }
++ fn http.H2Socket.expects_continue(socket: H2Socket, id: u32) -> bool
++ fn http.H2Socket.send_continue(mut socket: H2Socket, id: u32) fails { H2Error }
++ fn http.Hpack.credit_stream(mut hp: Hpack)
++ fn http.SseHub.is_active() -> bool
++ fn image.GifReader.frame(r: GifReader) -> view Image from { r }
++ fn image.GifReader.loop_count(r: GifReader) -> Option<u32>
++ fn math.tex.Limits.clamped(l: Limits) -> Limits
++ fn math.tex.MathBox.item_color(b: MathBox, index: u64) -> Option<Color>
++ fn math.tex.MathMetrics.assembly_info(m: Self, axis: MathMetrics.Axis, glyph_id: u16) -> Option<AssemblyInfo>
++ fn math.tex.MathMetrics.assembly_part(m: Self, axis: MathMetrics.Axis, glyph_id: u16, index: u64) -> Option<GlyphPartRecord>
++ fn math.tex.MathMetrics.variant(m: Self, axis: MathMetrics.Axis, glyph_id: u16, index: u64) -> Option<GlyphVariantRecord>
++ fn math.tex.MathMetrics.variant_count(m: Self, axis: MathMetrics.Axis, glyph_id: u16) -> u64
++ fn math.tex.expand_macros(src: str, macros: [Macro], limits: Limits = Limits {}) -> str fails { ParseError }
++ fn mcp.CachePolicy.Scope.to_str(scope: CachePolicy.Scope) -> str
++ fn mcp.Catalog.new(move spec: Catalog.Spec = Catalog.Spec {}) -> Catalog fails { Error }
++ fn mcp.Catalog.tools(c: Catalog) -> [Tool] from { c }
++ fn mcp.JsonObject.as_bytes(o: JsonObject) -> [u8] from { o }
++ fn mcp.JsonObject.as_str(o: JsonObject) -> view str from { o }
++ fn mcp.JsonObject.from_typed<T: std.Json>(value: T) -> JsonObject fails { Error }
++ fn mcp.JsonObject.from_value(value: std.json.Value) -> JsonObject fails { Error }
++ fn mcp.JsonObject.parse(raw: str) -> JsonObject fails { Error }
++ fn mcp.LineFramer.feed(mut f: LineFramer, chunk: [u8], mut out: std.bytes.Bytes,) -> LineFramer.Step
++ fn mcp.LineFramer.finish_into(mut f: LineFramer, mut out: std.bytes.Bytes) -> LineFramer.End
++ fn mcp.LineFramer.max_line_bytes(f: LineFramer) -> u64
++ fn mcp.LineFramer.new(max_line_bytes: u64) -> LineFramer fails { Error }
++ fn mcp.LogLevel.parse(raw: str) -> Option<LogLevel>
++ fn mcp.LogLevel.to_str(level: LogLevel) -> str
++ fn mcp.Role.to_str(role: Role) -> str
++ fn mcp.Schema.as_bytes(s: Schema) -> [u8] from { s }
++ fn mcp.Schema.as_str(s: Schema) -> view str from { s }
++ fn mcp.Schema.empty_object() -> Schema
++ fn mcp.Schema.from_value(value: std.json.Value) -> Schema fails { Error }
++ fn mcp.Schema.parse(raw: str) -> Schema fails { Error }
++ fn mcp.Session.Config.new(move name: str, move version: str) -> Session.Config
++ fn mcp.Session.feed(mut s: Session, message: [u8]) -> Option<Event>
++ fn mcp.Session.has_outbound(s: Session) -> bool
++ fn mcp.Session.in_flight_len(s: Session) -> u64
++ fn mcp.Session.log<T: std.Json>(mut s: Session, level: LogLevel, logger: Option<str>, data: T,) -> bool
++ fn mcp.Session.log_call<T: std.Json>(mut s: Session, call: CallId, level: LogLevel, logger: Option<str>, data: T,) -> bool
++ fn mcp.Session.log_level(s: Session) -> Option<LogLevel>
++ fn mcp.Session.max_message_bytes(s: Session) -> u64
++ fn mcp.Session.new(move config: Session.Config, move catalog: Catalog) -> Session fails { Error }
++ fn mcp.Session.notify_list_changed(mut s: Session, kind: ListKind) -> bool
++ fn mcp.Session.notify_progress(mut s: Session, call: CallId, progress: Progress) -> bool
++ fn mcp.Session.phase(s: Session) -> view Phase from { s }
++ fn mcp.Session.reject_oversized(mut s: Session)
++ fn mcp.Session.reply_error(mut s: Session, id: CallId, move error: jsonrpc.RpcError,) -> ReplyStatus
++ fn mcp.Session.reply_prompt(mut s: Session, id: CallId, move result: Prompt.Result) -> ReplyStatus
++ fn mcp.Session.reply_prompts(mut s: Session, id: CallId, move page: Page<Prompt>) -> ReplyStatus
++ fn mcp.Session.reply_resource_contents(mut s: Session, id: CallId, move contents: Vec<Resource.Contents>,) -> ReplyStatus
++ fn mcp.Session.reply_resources(mut s: Session, id: CallId, move page: Page<Resource>,) -> ReplyStatus
++ fn mcp.Session.reply_tool(mut s: Session, id: CallId, move result: Tool.Result) -> ReplyStatus
++ fn mcp.Session.set_catalog(mut s: Session, move catalog: Catalog)
++ fn mcp.Session.take_outbound(mut s: Session) -> Vec<Outbound>
++ fn mcp.Tool.Call.decode<T: std.Json>(call: Tool.Call) -> T fails { std.json.Bad }
++ fn mcp.Tool.Result.error(move message: str) -> Tool.Result
++ fn mcp.Tool.Result.is_error(r: Tool.Result) -> bool
++ fn mcp.Tool.Result.structured<T: std.Json>(value: T) -> Tool.Result fails { Error }
++ fn mcp.Tool.Result.text(move text: str) -> Tool.Result
++ fn mcp.Tool.new(move name: str, move description: str, move input_schema: Schema) -> Tool
++ fn mcp.Tool.with_annotations(move t: Tool, move annotations: Tool.Annotations) -> Tool
++ fn mcp.Tool.with_output_schema(move t: Tool, move schema: Schema) -> Tool
++ fn mcp.Tool.with_title(move t: Tool, move title: str) -> Tool
++ fn mcp.Version.era(v: Version) -> Version.Era
++ fn mcp.Version.latest() -> Version
++ fn mcp.Version.latest_handshake() -> Version
++ fn mcp.Version.parse(raw: str) -> Option<Version>
++ fn mcp.Version.to_str(v: Version) -> str
++ fn mcp.resource_not_found(uri: str) -> jsonrpc.RpcError
++ fn mcp.stdio.Runner.flush(mut r: Runner, mut session: mcp.Session,) -> bool needs { std.sys.Stdio } fails { Error }
++ fn mcp.stdio.Runner.new(config: Config = Config {}) -> Runner
++ fn mcp.stdio.Runner.next(mut r: Runner, mut session: mcp.Session,) -> Option<mcp.Event> needs { std.sys.Stdio } fails { Error }
++ fn mcp.stdio.Runner.stop_reason(r: Runner) -> StopReason
++ fn mcp.unsupported_protocol_version(requested: str) -> jsonrpc.RpcError
++ fn mermaid.layout_pie<M: TextMeasure>(pie: Pie, style: Style, m: M) -> Scene fails { Error }
++ fn mermaid.layout_sequence<M: TextMeasure>(seq: Sequence, style: Style, m: M) -> Scene fails { Error }
++ fn mermaid.layout_state<M: TextMeasure>(sd: StateDiagram, style: Style, m: M) -> Scene fails { Error }
++ fn mermaid.parse_pie(src: str, limits: Limits = Limits {}) -> Pie fails { Error }
++ fn mermaid.parse_sequence(src: str, limits: Limits) -> Sequence fails { Error }
++ fn mermaid.parse_state(src: str, limits: Limits) -> StateDiagram fails { Error }
++ fn pg.Conn.check_idle(mut c: Conn) -> bool needs { std.sys.Net, std.sys.Poll }
++ fn shader.Schema.params(s: Schema) -> [Param] from { s }
++ fn shader.Schema.size(s: Schema) -> u64
++ fn shader.Shader.key(sh: Shader) -> u64
++ fn shader.Shader.runs(sh: Shader) -> Runs
++ fn shader.Shader.schema(sh: Shader) -> view Schema from { sh }
++ fn shader.Shader.wgsl(sh: Shader) -> view str from { sh }
++ fn std.SharedReadWriteMap.copy_out(m: std.SharedReadWriteMap, offset: u64, mut dst: [u8]) -> u64
++ fn std.Tape.pick_any(mut t: std.Tape) -> u64
++ fn std.meta.is_instance(s: std.meta.Schema, ty: std.meta.Ty, generic_path: str, arity: u64) -> bool
++ fn std.os.physical_path(path: str) -> str needs { std.os.Libc } fails { std.os.Errno }
++ fn std.sys.Fs.Lock.release(move lock: Fs.Lock) needs { std.sys.Fs }
++ fn std.sys.Fs.lock_path(path: str, kind: Fs.Lock.Kind = .Exclusive) -> Fs.Lock needs { std.sys.Fs } fails { std.sys.IoError }
++ fn std.sys.Fs.lock_path_within(path: str, timeout: std.time.Duration, kind: Fs.Lock.Kind = .Exclusive,) -> Fs.Lock needs { std.sys.Fs, std.sys.Clock } fails { std.sys.IoError }
++ fn std.sys.Fs.try_lock_path(path: str, kind: Fs.Lock.Kind = .Exclusive) -> Option<Fs.Lock> needs { std.sys.Fs } fails { std.sys.IoError }
++ fn std.sys.Stdio.write_out_no_sigpipe(bytes: [u8]) fails { std.sys.IoError }
++ fn std.sys.Thread.id<T: ?Discard + std.Portable>(t: Thread<T>) -> ThreadId
++ fn std.sys.Thread.is_finished<T: ?Discard + std.Portable>(t: Thread<T>) -> bool
++ fn std.sys.Thread.join<T: ?Discard + std.Portable>(move t: Thread<T>) -> T
++ fn std.sys.Thread.spawn<A: ?Discard + std.Portable, T: ?Discard + std.Portable>(move arg: A, options: Thread.Options = Thread.Options {}, entry: (move A) -> T,) -> std.Result<Thread<T>, Thread.SpawnError<A>> needs { Threads }
++ fn std.tape.ShrinkCursor.best(c: ShrinkCursor) -> view std.Tape
++ fn std.tape.ShrinkCursor.cancel_pending(mut c: ShrinkCursor)
++ fn std.tape.ShrinkCursor.for_frames(move failing_tape: std.Tape, max_steps: u64, max_frame_steps: u64) -> ShrinkCursor
++ fn std.tape.ShrinkCursor.new(move failing_tape: std.Tape, max_steps: u64) -> ShrinkCursor
++ fn std.tape.ShrinkCursor.next_candidate(mut c: ShrinkCursor) -> Option<std.Tape>
++ fn std.tape.ShrinkCursor.record_reject(mut c: ShrinkCursor)
++ fn std.tape.ShrinkCursor.record_tape(mut c: ShrinkCursor, move t: std.Tape) -> bool
++ fn std.tape.ShrinkCursor.repair_drift(mut c: ShrinkCursor, drift: std.tape.Drift, mut candidate: Vec<u64>, observed: [u64],) -> bool
++ fn std.tape.ShrinkCursor.set_max_planned(mut c: ShrinkCursor, limit: Option<u64>)
++ fn std.tape.ShrinkCursor.stage(c: ShrinkCursor) -> ShrinkCursor.Stage
++ fn std.tape.ShrinkCursor.stats(c: ShrinkCursor) -> ShrinkCursor.Stats
++ fn std.tape.ShrinkCursor.trim_tail(mut c: ShrinkCursor)
++ fn std.test.skip(reason: str) needs { std.test.Asserts }
++ fn syntax.Lexer.state(lexer: Lexer) -> State
++ fn tls.Session.peer_closed(s: Session) -> bool
++ fn ui.Direction.horizontal(dir: ui.Direction, x: f32) -> f32
++ fn ui.FieldFont.text_font(font: FieldFont) -> ui.Font
++ fn ui.Font.block_height(f: ui.Font, natural: f32, lines: u64) -> f32
++ fn ui.Font.feature_bits(f: ui.Font) -> u32
++ fn ui.Font.measure_key(f: ui.Font) -> u32
++ fn ui.Font.pitch(f: ui.Font) -> f32
++ fn ui.Font.run_style(f: ui.Font) -> u32
++ fn ui.Font.set_lines(f: ui.Font, m: ui.engine.GlyphMetrics, lines: u64) -> ui.engine.GlyphMetrics
++ fn ui.Rect.scaled(r: ui.Rect, k: f32) -> ui.Rect
++ fn ui.Rect.scaled_xy(r: ui.Rect, kx: f32, ky: f32) -> ui.Rect
++ fn ui.Scene.absorb_fling<Msg>(mut w: Scene<Msg>, x: f32, y: f32, vy_px_s: f32, pre_fling: bool) -> bool
++ fn ui.Scene.set_pixel_scale<Msg>(mut w: ui.Scene<Msg>, scale: f32)
++ fn ui.SoftBreaks.at(mut b: ui.SoftBreaks, bytes: [u8], lo: u64, pos: u64, hi: u64) -> bool
++ fn ui.SoftBreaks.new() -> ui.SoftBreaks
++ fn ui.View.describe_heading<Msg>(mut v: ui.View<Msg>)
++ fn ui.View.platform_field_with_hint<Msg>(mut v: View<Msg>, key: str, label: str, hint: str, value: str, selection: ui.FieldSelection, rev: u64, multiline: bool, spec: ui.FieldSpec)
++ fn ui.View.rtl<Msg>(v: ui.View<Msg>) -> bool
++ fn ui.android.Editor.receive_checked(mut e: Editor, id: ui.Id, ev: ui.engine.HostEvent, data: [u8]) -> EditResult
++ fn ui.android.scroll_velocity(data: [u8]) -> (f32, f32)
++ fn ui.canvas.Ctx.dropped(c: ui.canvas.Ctx) -> u64
++ fn ui.canvas.scaled(st: ui.engine.StrokeInst, kx: f32, ky: f32 = 0.0) -> ui.engine.StrokeInst
++ fn ui.canvas.tri_scaled(t: ui.engine.TriInst, kx: f32, ky: f32 = 0.0) -> ui.engine.TriInst
++ fn ui.engine.Decl.overscroll(d: ui.engine.Decl, i: u64) -> ui.Overscroll
++ fn ui.engine.EdgeStretch.absorb(s: EdgeStretch, velocity_px_s: f32, height_px: f32, t_ns: u64) -> EdgeStretch
++ fn ui.engine.EdgeStretch.is_active(s: EdgeStretch) -> bool
++ fn ui.engine.EdgeStretch.is_busy(s: EdgeStretch) -> bool
++ fn ui.engine.EdgeStretch.pull_distance(s: EdgeStretch, delta_dist: f32, height_px: f32, t_ns: u64) -> (EdgeStretch, f32)
++ fn ui.engine.EdgeStretch.release(s: EdgeStretch, t_ns: u64) -> EdgeStretch
++ fn ui.engine.EdgeStretch.step(s: EdgeStretch, t_ns: u64) -> EdgeStretch
++ fn ui.engine.Ephemera.advance_stretches(mut e: ui.engine.Ephemera, t_ns: u64) -> bool
++ fn ui.engine.Ephemera.stretch_absorb(mut e: ui.engine.Ephemera, id: ui.Id, vy_px_s: f32, height: f32, t_ns: u64) -> bool
++ fn ui.engine.Ephemera.stretch_absorb_to_relax(mut e: ui.engine.Ephemera, id: ui.Id, vy_px_s: f32, height: f32, t_ns: u64) -> bool
++ fn ui.engine.Ephemera.stretch_active(e: ui.engine.Ephemera, id: ui.Id) -> bool
++ fn ui.engine.Ephemera.stretch_at(e: ui.engine.Ephemera, id: ui.Id, t_ns: u64) -> f32
++ fn ui.engine.Ephemera.stretch_catch(mut e: ui.engine.Ephemera, id: ui.Id, height: f32, t_ns: u64) -> bool
++ fn ui.engine.Ephemera.stretch_finish(mut e: ui.engine.Ephemera, id: ui.Id, t_ns: u64) -> bool
++ fn ui.engine.Ephemera.stretch_finish_all(mut e: ui.engine.Ephemera, t_ns: u64) -> bool
++ fn ui.engine.Ephemera.stretch_pull(mut e: ui.engine.Ephemera, id: ui.Id, dy: f32, height: f32, t_ns: u64) -> bool
++ fn ui.engine.Ephemera.stretch_relax(mut e: ui.engine.Ephemera, id: ui.Id, dy: f32, height: f32, is_fling: bool, t_ns: u64, hold: bool = true,) -> (f32, bool)
++ fn ui.engine.Ephemera.stretch_release(mut e: ui.engine.Ephemera, id: ui.Id, t_ns: u64) -> bool
++ fn ui.engine.Ephemera.stretch_release_all(mut e: ui.engine.Ephemera, t_ns: u64) -> bool
++ fn ui.engine.FrameBuffers.is_live_valid(fb: FrameBuffers) -> bool
++ fn ui.engine.Shown.scale_at(s: ui.engine.Shown, i: u64) -> f32
++ fn ui.engine.Shown.scale_y_at(s: ui.engine.Shown, i: u64) -> f32
++ fn ui.engine.StretchPair.intensity_at(p: StretchPair, t_ns: u64) -> f32
++ fn ui.engine.StretchPair.is_active(p: StretchPair) -> bool
++ fn ui.engine.StretchPair.is_busy(p: StretchPair) -> bool
++ fn ui.engine.damp_stretch(normalized: f32) -> f32
++ fn ui.engine.stretch_fling_distance_px(density: f32, velocity_px_s: f32) -> f32
++ fn ui.line_inset(pitch: f32, natural: f32, baseline: f32) -> f32
++ fn ui.tokens.is_hidden_or_control(codepoint: u32) -> bool
++ fn vt.PromptMarks.exit_code_at(m: PromptMarks, index: u64) -> Option<i32>
++ fn vt.PromptMarks.sequence_at(m: PromptMarks, index: u64) -> Option<u64>
++ fn vt.Screen.has_single_shift(s: Screen) -> bool
++ fn vt.Terminal.prompt_marks(t: Terminal) -> view PromptMarks from { t }
++ impl Default for ()
++ impl Eq for ()
++ impl Hash for ()
++ impl Ord for ()
++ impl bsqlite.RadixSortOrder for bsqlite.IndexKeyOrder
++ impl graph.HeapKey for f64
++ impl graph.HeapKey for u64
++ impl graph.PredecessorLookup for graph.PredecessorTable
++ impl graph.PredecessorLookup for graph.SparseDistMap
++ impl graph.PredecessorSink for graph.NoPredecessors
++ impl graph.PredecessorSink for graph.PredecessorTable
++ impl html.EntityTable for html.FullEntityTable
++ impl html.EntityTable for html.SyntaxEntityTable
++ impl html.Render for ()
++ impl html.Render for Css.Value
++ impl html.Render for bool
++ impl html.Render for f32
++ impl html.Render for f64
++ impl html.Render for html.Attr
++ impl html.Render for html.Attrs
++ impl html.Render for html.Css
++ impl html.Render for html.Html
++ impl html.Render for html.Js
++ impl html.Render for html.Json
++ impl html.Render for html.Srcset
++ impl html.Render for html.Style
++ impl html.Render for html.Url
++ impl html.Render for i16
++ impl html.Render for i32
++ impl html.Render for i64
++ impl html.Render for i8
++ impl html.Render for str
++ impl html.Render for u16
++ impl html.Render for u32
++ impl html.Render for u64
++ impl html.Render for u8
++ impl proto.MaskedVByteCodec<i32> for VarintCodec.Int32
++ impl proto.MaskedVByteCodec<i32> for VarintCodec.Sint32
++ impl proto.MaskedVByteCodec<i64> for VarintCodec.Int64
++ impl proto.MaskedVByteCodec<i64> for VarintCodec.Sint64
++ impl proto.MaskedVByteCodec<u32> for VarintCodec.Uint32
++ impl proto.MaskedVByteCodec<u64> for VarintCodec.Uint64
++ impl proto.VarintCodec<bool> for VarintCodec.Bool
++ impl proto.VarintCodec<i32> for VarintCodec.Int32
++ impl proto.VarintCodec<i32> for VarintCodec.Sint32
++ impl proto.VarintCodec<i64> for VarintCodec.Int64
++ impl proto.VarintCodec<i64> for VarintCodec.Sint64
++ impl proto.VarintCodec<u32> for VarintCodec.Uint32
++ impl proto.VarintCodec<u64> for VarintCodec.Uint64
++ impl proto.VarintEncoder<i32> for VarintEncoder.Int32
++ impl proto.VarintEncoder<i32> for VarintEncoder.Sint32
++ impl proto.VarintEncoder<i64> for VarintEncoder.Int64
++ impl proto.VarintEncoder<i64> for VarintEncoder.Sint64
++ impl proto.VarintEncoder<u32> for VarintEncoder.Uint32
++ impl proto.VarintEncoder<u64> for VarintEncoder.Uint64
++ impl proto.VarintSizer32<i32, simd<i32, 8>> for VarintEncoder.Int32
++ impl proto.VarintSizer32<i32, simd<i32, 8>> for VarintEncoder.Sint32
++ impl proto.VarintSizer32<u32, simd<u32, 8>> for VarintEncoder.Uint32
++ impl std.Default for html.Attrs
++ impl std.Default for html.Css
++ impl std.Default for html.Html
++ impl std.Default for html.Srcset
++ impl std.Default for html.Style
++ impl std.Draw for f16
++ impl std.Draw for std.bytes.Bytes
++ impl std.Draw for std.text.Ascii
++ impl std.Draw for std.text.Char
++ impl std.Draw for std.time.Duration
++ impl trie.IpKey for trie.V4Key
++ impl trie.IpKey for trie.V6Key
++ impl trie.ToNet<Ipv4Net> for trie.V4Key
++ impl trie.ToNet<Ipv6Net> for trie.V6Key
++ impl<K: Draw + std.Eq + std.Hash, V: Draw> std.Draw for std.Map<K, V>
++ impl<T: Draw + std.Eq + std.Hash> std.Draw for std.Set<T>
++ impl<T: Draw, E: Draw> std.Draw for std.Result<T, E>
++ impl<T: Render> html.Render for Option<T>
++ impl<T: Render> html.Render for Vec<T>
++ impl<T: Render> html.Render for [T]
++ impl<W> graph.WeightedAdj<W> for graph.CsrWeightedAdj<W>
++ impl<W> graph.WeightedAdj<W> for graph.LinkedWeightedAdj<W>
++ layer std.sys.Threads.Denied: Threads
++ layer std.sys.Threads.Live: Threads
++ shareable service std.sys.Threads default Threads.Live
++ struct html.Attr { priv inner: Result<Attr.Entry, Error> }
++ struct html.Attrs { priv items: Vec<Attr.Entry> priv classes: Vec<str> priv class_set: std.BTreeSet<str> priv style: Style priv error: Option<Error> }
++ struct html.Buffer { priv bytes: std.bytes.Bytes priv context: MarkupContext priv text_only: Option<TextOnly> priv id: u64 priv scope_id: u64 priv epoch: u64 priv clear_epoch: u64 priv error: Option<Error> }
++ struct html.Buffer.Mark { priv len: u64 priv text_only: Option<TextOnly> priv had_error: bool priv scope_id: u64 priv epoch: u64 }
++ struct html.Css { priv text: str }
++ struct html.Css.Value { priv text: str }
++ struct html.Html { priv text: str }
++ struct html.Interpolator { priv buffer: Buffer priv state: TokenizerState priv origin: Origin priv malformed: bool priv hole_depth: u32 priv lit_pos: u64 priv open_at: u64 priv raw_start: u64 priv tag_kind: TagKind priv tag_name: str priv tag_role: TagRole priv tag_encoding: EncodingAttr priv tag_font_breakout: bool priv after_attr_hole: bool priv attr_name: str priv attr_tainted: bool priv attr_val_start: u64 priv attr_saw_static: bool priv attr_saw_hole: bool priv value_state: AttrValueState priv open_entity: bool priv pending_cr: bool priv css: CssState priv js: JsState priv script_escape: ScriptEscape priv stack: Vec<StackFrame> }
++ struct html.Js { priv text: str }
++ struct html.Json { priv encoded: str }
++ struct html.Srcset { priv text: str }
++ struct html.Style { priv decls: Vec<(str, str)> }
++ struct html.Tag { priv bytes: std.bytes.Bytes priv error: Option<Error> priv encoding: EncodingAttr priv id: u64 }
++ struct html.Url { priv text: str }
++ struct html.strict.Interpolator { priv inner: html.Interpolator }
++ struct http.Api.Attrs { pub prefix: str = "/", pub description: str = "" }
++ struct http.ParamValue.Attrs { pub name: str = "" }
++ struct http.Query.Attrs { pub name: str = "", pub last_wins: bool = false }
++ struct math.tex.Color { pub r: u8 pub g: u8 pub b: u8 pub a: u8 = 255 }
++ struct math.tex.Limits { pub max_input_bytes: u64 = MAX_INPUT_BYTES pub max_tokens: u64 = MAX_TOKENS pub max_nodes: u64 = MAX_NODES pub max_list_children: u64 = MAX_LIST_CHILDREN pub max_depth: u64 = MAX_DEPTH pub max_matrix_cells: u64 = MAX_MATRIX_CELLS pub max_items: u64 = MAX_ITEMS pub max_macro_expansions: u64 = MAX_MACRO_EXPANSIONS pub max_macro_depth: u64 = MAX_MACRO_DEPTH pub max_expanded_bytes: u64 = MAX_EXPANDED_BYTES }
++ struct math.tex.Macro { pub name: str pub arity: u8 = 0 pub body: str }
++ struct math.tex.MathDoc.TableLayout { pub align: Node.Alignment = .Center pub columns: NodeRange = NodeRange { start: 0, len: 0 } pub row_gaps: NodeRange = NodeRange { start: 0, len: 0 } pub row_rules: NodeRange = NodeRange { start: 0, len: 0 } }
++ struct math.tex.Node.Dimension { pub value: f32 pub unit: Node.DimensionUnit }
++ struct math.tex.Tag { pub span: TextSpan pub style: Tag.Style }
++ struct mcp.CachePolicy { pub ttl: Option<std.time.Duration> = .None pub scope: CachePolicy.Scope = .Private }
++ struct mcp.CallId { priv raw: u64 }
++ struct mcp.Catalog { priv tools: Vec<Tool> priv resources: Resource.Source priv resource_templates: Vec<Resource.Template> priv prompts: Prompt.Source priv tools_list_json: str priv resources_list_json: str priv templates_list_json: str priv prompts_list_json: str }
++ struct mcp.Catalog.Spec { pub tools: Vec<Tool> = [] pub resources: Resource.Source = .Disabled pub resource_templates: Vec<Resource.Template> = [] pub prompts: Prompt.Source = .Disabled }
++ struct mcp.Error { pub kind: Error.Kind pub message: str }
++ struct mcp.Implementation { pub name: str pub version: str pub title: Option<str> = .None }
++ struct mcp.JsonObject { priv raw: str }
++ struct mcp.LineFramer { priv buf: std.bytes.Bytes priv phase: LineFramer.Phase priv max_line_bytes: u64 }
++ struct mcp.ListRequest { pub id: CallId pub cursor: Option<str> pub meta: RequestMetadata }
++ struct mcp.Outbound { pub kind: Outbound.Kind pub bytes: std.bytes.Bytes }
++ struct mcp.Page<T> { pub items: Vec<T> pub next_cursor: Option<str> = .None }
++ struct mcp.Progress { pub progress: f64 pub total: Option<f64> = .None pub message: Option<str> = .None }
++ struct mcp.Prompt { pub name: str pub title: Option<str> = .None pub description: Option<str> = .None pub arguments: Vec<Prompt.Argument> = [] }
++ struct mcp.Prompt.Argument { pub name: str pub description: Option<str> = .None pub required: Option<bool> = .None }
++ struct mcp.Prompt.Get { pub id: CallId pub name: str pub arguments: Vec<(str, str)> pub meta: RequestMetadata }
++ struct mcp.Prompt.Message { pub role: Role pub content: Content }
++ struct mcp.Prompt.Result { pub description: Option<str> = .None pub messages: Vec<Prompt.Message> }
++ struct mcp.RequestMetadata { pub progress_token: Option<Progress.Token> = .None pub protocol_version: Option<Version> = .None pub client_info: Option<Implementation> = .None pub log_level: Option<LogLevel> = .None }
++ struct mcp.Resource { pub uri: str pub name: str pub title: Option<str> = .None pub description: Option<str> = .None pub mime_type: Option<str> = .None pub size: Option<u64> = .None }
++ struct mcp.Resource.Read { pub id: CallId pub uri: str pub meta: RequestMetadata }
++ struct mcp.Resource.Template { pub uri_template: str pub name: str pub title: Option<str> = .None pub description: Option<str> = .None pub mime_type: Option<str> = .None }
++ struct mcp.Schema { priv raw: str }
++ struct mcp.Session { priv config: Session.Config priv catalog: Catalog priv phase: Phase priv saw_modern: bool = false priv capabilities: Capabilities priv log_level: Option<LogLevel> priv next_call_raw: u64 priv pending: Vec<PendingCall> priv cancelled: Vec<CancelledCall> priv outbound: Vec<Outbound> }
++ struct mcp.Session.Config { pub server: Implementation pub instructions: Option<str> = .None pub max_message_bytes: u64 = DEFAULT_MAX_MESSAGE_BYTES pub max_in_flight: u64 = DEFAULT_MAX_IN_FLIGHT pub tool_changes: ChangePolicy = .Fixed pub resource_changes: ChangePolicy = .Fixed pub prompt_changes: ChangePolicy = .Fixed pub logging: LoggingPolicy = .Disabled pub cache: CachePolicy = CachePolicy {} }
++ struct mcp.Tool { pub name: str pub title: Option<str> = .None pub description: Option<str> = .None pub input_schema: Schema pub output_schema: Option<Schema> = .None pub annotations: Option<Tool.Annotations> = .None }
++ struct mcp.Tool.Annotations { pub title: Option<str> = .None pub read_only_hint: Option<bool> = .None pub destructive_hint: Option<bool> = .None pub idempotent_hint: Option<bool> = .None pub open_world_hint: Option<bool> = .None }
++ struct mcp.Tool.Call { pub id: CallId pub name: str pub arguments_raw: str pub meta: RequestMetadata }
++ struct mcp.Tool.Result { pub content: Vec<Content> pub structured: Option<JsonObject> = .None pub status: Tool.Status = .Ok }
++ struct mcp.stdio.Config { pub read_chunk_bytes: u64 = DEFAULT_READ_CHUNK_BYTES }
++ struct mcp.stdio.Error { pub kind: Error.Kind pub message: str }
++ struct mcp.stdio.Runner { priv framer: Option<mcp.LineFramer> priv read_buf: std.bytes.Bytes priv read_pos: u64 priv line_buf: std.bytes.Bytes priv write_buf: std.bytes.Bytes priv stop: StopReason priv config: Config }
++ struct mermaid.Pie { pub title: Option<str> = .None pub show_data: bool = false pub slices: Vec<Pie.Slice> }
++ struct mermaid.Pie.Slice { pub label: str pub value: f64 }
++ struct mermaid.SeqParticipant { pub key: str pub label: str pub is_actor: bool = false }
++ struct mermaid.Sequence { pub title: Option<str> = .None pub autonumber: bool = false pub participants: Vec<SeqParticipant> pub events: Vec<SeqEvent> }
++ struct mermaid.StateDiagram { pub graph: Flowchart priv start_nodes: Vec<NodeId> priv end_nodes: Vec<NodeId> priv choice_nodes: Vec<NodeId> priv bar_nodes: Vec<NodeId> priv note_nodes: Vec<NodeId> }
++ linear struct std.sys.Fs.Lock { priv fd: std.os.Fd }
++ linear struct std.sys.Thread<T> { priv cb: u64, priv id: ThreadId }
++ struct std.sys.Thread.Options { pub name: std.Option<str> = .None, pub stack_bytes: std.Option<u64> = .None }
++ struct std.sys.Thread.SpawnError<A> { pub arg: A, pub error: std.sys.IoError }
++ struct std.sys.ThreadId { priv raw: std.NonZeroU64 }
++ struct std.tape.ShrinkCursor { priv best: std.Tape, priv plan: ShrinkCursor.Plan, priv phase: ShrinkCursor.Phase, priv left: u64, priv steps: u64, priv accepted: u64, priv stopped: bool, priv pending: Option<ShrinkCursor.Offer>, priv moved: bool, priv framed: bool, priv i: u64, priv chunk: u64, priv slot: u64, priv shape: u64, priv lo: u64, priv hi: u64, priv mid: u64, priv v: u64, priv max_planned: Option<u64>, priv max_steps_cap: u64, priv trim_step: u8 }
++ struct std.tape.ShrinkCursor.Stats { pub steps: u64, pub accepted: u64, pub exhausted: bool }
++ struct ui.SoftBreaks { priv end: u64 = 0 priv link: bool = false }
++ struct ui.android.EditorSpan { pub start: u32 = 0u32 pub end: u32 = 0u32 pub rgb: u32 = 0u32 pub flags: u32 = 0u32 }
++ struct ui.engine.EdgeStretch { pub phase: StretchPhase = .Idle pub distance: f32 = 0.0 pub velocity: f32 = 0.0 pub height_px: f32 = 0.0 pub last_ns: u64 = 0u64 }
++ struct ui.engine.StretchPair { pub top: EdgeStretch = EdgeStretch {} pub bottom: EdgeStretch = EdgeStretch {} }
++ trait html.Render

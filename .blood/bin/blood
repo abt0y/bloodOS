@@ -1,0 +1,32 @@
+#!/bin/sh
+# Blood toolchain dispatch wrapper.
+# Locates the real binary at ../toolchains/v<ver>/blood (which finds its
+# bundled std-store/ next to itself) and execs it with all arguments.
+# Works when invoked by absolute path, relative path, or bare name via PATH.
+self=$0
+case $self in
+  */*) ;;
+  *)
+    # Bare name: find ourselves on PATH (first executable match is the one running).
+    oldifs=$IFS
+    IFS=:
+    for d in $PATH; do
+      [ -n "$d" ] || continue
+      if [ -x "$d/$self" ]; then
+        self=$d/$self
+        break
+      fi
+    done
+    IFS=$oldifs
+    ;;
+esac
+here=$(CDPATH= cd -- "$(dirname -- "$self")" && pwd) || {
+  printf 'blood: cannot resolve wrapper location: %s\n' "$0" >&2
+  exit 1
+}
+root=$(dirname -- "$here")
+for cand in "$root"/toolchains/v*/blood; do
+  [ -f "$cand" ] && [ -x "$cand" ] && exec "$cand" "$@"
+done
+printf 'blood: no toolchain binary found under %s/toolchains\n' "$root" >&2
+exit 1

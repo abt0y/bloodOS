@@ -1,0 +1,293 @@
+namespace hostos
+
+const PIPE_CAP: u64 = 16
+
+@derive(Copy, Eq)
+pub enum State { Ready, Blocked, Zombie, Reaped }
+
+/// An open file description. Kind: 0 closed, 1 console, 2 file, 3 pipe read, 4 pipe write.
+@derive(Copy)
+pub struct Fd {
+    kind: u64 = 0
+    id: u64 = 0
+    pos: u64 = 0
+}
+
+pub struct Pipe {
+    data: str = ""
+    readers: u64 = 0
+    writers: u64 = 0
+}
+
+pub struct Proc {
+    ppid: u64
+    cwd: u64
+    state: State = .Ready
+    code: u64 = 0
+    detached: bool = false
+    slices: u64 = 0
+    fds: Vec<Fd> = []
+    pending: Option<Syscall> = .None
+    reply: Reply = .{}
+    user: User
+}
+
+pub struct Kernel {
+    fs: Vfs
+    procs: Vec<Proc>
+    pipes: Vec<Pipe> = []
+    input: Vec<str> = []
+    taken: u64 = 0
+    eof: bool = false
+    echo: bool = false
+    out: str = ""
+    ticks: u64 = 0
+    blocks: u64 = 0
+}
+
+/// Boots the VFS and starts `sh` as pid 1.
+pub fn Kernel.boot() -> Kernel {
+    let fds: Vec<Fd> = []
+    for _ in 0u64..3 { fds.push(Fd { kind: 1 }) }
+    let argv: Vec<str> = ["sh"]
+    let procs: Vec<Proc> = []
+    procs.push(Proc { ppid: 0, cwd: 0, fds: move fds, user: User { argv: move argv } })
+    Kernel { fs: Vfs.boot(), procs: move procs }
+}
+
+priv fn fail_reply() -> Reply { Reply { ok: false } }
+
+priv fn num_reply(num: u64) -> Reply { Reply { num } }
+
+priv fn fd_of(k: Kernel, p: u64, fd: u64) -> Fd {
+    if fd < k.procs[p].fds.len() { k.procs[p].fds[fd] } else { Fd {} }
+}
+
+priv fn install(mut k: Kernel, p: u64, f: Fd) -> u64 {
+    for i in 3u64..k.procs[p].fds.len() {
+        if k.procs[p].fds[i].kind == 0 {
+            k.procs[p].fds[i] = f
+            return i
+        }
+    }
+    k.procs[p].fds.push(f)
+    k.procs[p].fds.len() - 1
+}
+
+priv fn retain(mut k: Kernel, f: Fd) -> () {
+    if f.kind == 3 { k.pipes[f.id].readers += 1 }
+    if f.kind == 4 { k.pipes[f.id].writers += 1 }
+}
+
+priv fn drop_fd(mut k: Kernel, p: u64, fd: u64) -> () {
+    let f = fd_of(k, p, fd)
+    if f.kind == 0 { return }
+    if f.kind == 3 { k.pipes[f.id].readers -= 1 }
+    if f.kind == 4 { k.pipes[f.id].writers -= 1 }
+    k.procs[p].fds[fd] = Fd {}
+}
+
+priv fn terminate(mut k: Kernel, p: u64, code: u64) -> () {
+    for fd in 0u64..k.procs[p].fds.len() { drop_fd(mut k, p, fd) }
+    if k.procs[p].detached {
+        k.procs[p].state = .Reaped
+    } else {
+        k.procs[p].state = .Zombie
+    }
+    k.procs[p].code = code
+    k.procs[p].pending = .None
+}
+
+priv fn ps_table(k: Kernel) -> str {
+    let out: str = "PID PPID STATE SLICES CMD\n"
+    for i in 0u64..k.procs.len() {
+        if k.procs[i].state == .Reaped { continue }
+        let pid = i + 1
+        let ppid = k.procs[i].ppid
+        let n = k.procs[i].slices
+        let st: str = "ready"
+        if k.procs[i].state == .Blocked { st = "blocked" }
+        if k.procs[i].state == .Zombie { st = "zombie" }
+        let cmd = std.text.join(k.procs[i].user.argv.clone(), " ")
+        out.push("$pid $ppid $st $n $cmd\n")
+    }
+    out
+}
+
+priv fn do_read(mut k: Kernel, p: u64, fd: u64) -> Option<Reply> {
+    let f = fd_of(k, p, fd)
+    if f.kind == 1 {
+        if k.taken < k.input.len() {
+            let line = k.input[k.taken].clone()
+            k.taken += 1
+            if k.echo { k.out.push("$line\n") }
+            return .Some(Reply { data: "$line\n" })
+        }
+        if k.eof { return .Some(Reply { eof: true }) }
+        return .None
+    }
+    if f.kind == 2 {
+        let size = k.fs.nodes[f.id].data.len()
+        if f.pos >= size { return .Some(Reply { eof: true }) }
+        let data: str = k.fs.nodes[f.id].data[f.pos..size].clone()
+        k.procs[p].fds[fd].pos = size
+        return .Some(Reply { data: move data })
+    }
+    if f.kind == 3 {
+        if k.pipes[f.id].data != "" {
+            let data = std.mem.replace(mut k.pipes[f.id].data, "")
+            return .Some(Reply { data: move data })
+        }
+        if k.pipes[f.id].writers == 0 { return .Some(Reply { eof: true }) }
+        return .None
+    }
+    .Some(fail_reply())
+}
+
+priv fn do_write(mut k: Kernel, p: u64, fd: u64, data: str) -> Option<Reply> {
+    let f = fd_of(k, p, fd)
+    if f.kind == 1 {
+        k.out.push(data)
+        return .Some(num_reply(data.len()))
+    }
+    if f.kind == 2 {
+        k.fs.nodes[f.id].data.push(data)
+        return .Some(num_reply(data.len()))
+    }
+    if f.kind == 4 {
+        if k.pipes[f.id].readers == 0 { return .Some(fail_reply()) }
+        if k.pipes[f.id].data.len() >= PIPE_CAP { return .None }
+        k.pipes[f.id].data.push(data)
+        return .Some(num_reply(data.len()))
+    }
+    .Some(fail_reply())
+}
+
+priv fn do_open(mut k: Kernel, p: u64, path: str, mode: u64) -> Reply {
+    let cwd = k.procs[p].cwd
+    let found = Vfs.resolve(k.fs, cwd, path)
+    if found.is_none() && mode != R { found = Vfs.create(mut k.fs, cwd, path, false) }
+    let .Some(ino) = found else { return fail_reply() }
+    if k.fs.nodes[ino].dir { return fail_reply() }
+    if mode == W { k.fs.nodes[ino].data = "" }
+    num_reply(install(mut k, p, Fd { kind: 2, id: ino }))
+}
+
+priv fn do_spawn(mut k: Kernel, p: u64, argv: Vec<str>, stdin: u64, stdout: u64, detached: bool) -> Reply {
+    let a = fd_of(k, p, stdin)
+    let b = fd_of(k, p, stdout)
+    let c = fd_of(k, p, 2)
+    retain(mut k, a)
+    retain(mut k, b)
+    retain(mut k, c)
+    let fds: Vec<Fd> = []
+    fds.push(a)
+    fds.push(b)
+    fds.push(c)
+    let cwd = k.procs[p].cwd
+    k.procs.push(Proc { ppid: p + 1, cwd, detached, fds: move fds, user: User { argv: argv.clone() } })
+    num_reply(k.procs.len())
+}
+
+/// Runs one syscall for process index `p`. `.None` means it would block.
+priv fn service(mut k: Kernel, p: u64, call: Syscall) -> Option<Reply> {
+    match call {
+        .Yield => .Some(Reply {}),
+        .Exit(code) => {
+            terminate(mut k, p, code)
+            .Some(Reply {})
+        }
+        .Read(fd) => do_read(mut k, p, fd),
+        .Write { fd, data } => do_write(mut k, p, fd, data),
+        .Open { path, mode } => .Some(do_open(mut k, p, path, mode)),
+        .Close(fd) => {
+            drop_fd(mut k, p, fd)
+            .Some(Reply {})
+        }
+        .Pipe => {
+            k.pipes.push(Pipe { readers: 1, writers: 1 })
+            let id = k.pipes.len() - 1
+            let r = install(mut k, p, Fd { kind: 3, id })
+            let w = install(mut k, p, Fd { kind: 4, id })
+            .Some(Reply { num: r, num2: w })
+        }
+        .Spawn { argv, stdin, stdout, detached } => .Some(do_spawn(mut k, p, argv, stdin, stdout, detached)),
+        .Wait(pid) => {
+            if pid == 0 || pid > k.procs.len() || k.procs[pid - 1].ppid != p + 1 { return .Some(fail_reply()) }
+            if k.procs[pid - 1].state == .Reaped { return .Some(fail_reply()) }
+            if k.procs[pid - 1].state != .Zombie { return .None }
+            k.procs[pid - 1].state = .Reaped
+            .Some(num_reply(k.procs[pid - 1].code))
+        }
+        .Kill(pid) => {
+            if pid < 2 || pid > k.procs.len() { return .Some(fail_reply()) }
+            let st = k.procs[pid - 1].state
+            if st == .Zombie || st == .Reaped { return .Some(fail_reply()) }
+            terminate(mut k, pid - 1, 137)
+            .Some(Reply {})
+        }
+        .Mkdir(path) => {
+            let cwd = k.procs[p].cwd
+            .Some(Reply { ok: Vfs.create(mut k.fs, cwd, path, true).is_some() })
+        }
+        .Unlink(path) => {
+            let .Some(ino) = Vfs.resolve(k.fs, k.procs[p].cwd, path) else { return .Some(fail_reply()) }
+            .Some(Reply { ok: Vfs.unlink(mut k.fs, ino) })
+        }
+        .List(path) => {
+            let .Some(ino) = Vfs.resolve(k.fs, k.procs[p].cwd, path) else { return .Some(fail_reply()) }
+            .Some(Reply { data: Vfs.list(k.fs, ino) })
+        }
+        .Chdir(path) => {
+            let .Some(ino) = Vfs.resolve(k.fs, k.procs[p].cwd, path) else { return .Some(fail_reply()) }
+            if !k.fs.nodes[ino].dir { return .Some(fail_reply()) }
+            k.procs[p].cwd = ino
+            .Some(Reply {})
+        }
+        .Cwd => .Some(Reply { data: Vfs.path_of(k.fs, k.procs[p].cwd) }),
+        .Ps => .Some(Reply { data: ps_table(k) }),
+    }
+}
+
+/// Gives one time slice to process index `p`. True if it made progress.
+priv fn slice(mut k: Kernel, p: u64) -> bool {
+    let st = k.procs[p].state
+    if st == .Zombie || st == .Reaped { return false }
+    let call: Syscall = .Yield
+    if std.mem.replace(mut k.procs[p].pending, .None) is .Some(waiting) {
+        call = waiting.clone()
+    } else {
+        let reply = std.mem.replace(mut k.procs[p].reply, .{})
+        call = step(mut k.procs[p].user, reply)
+    }
+    let done = service(mut k, p, call)
+    if done is .Some(reply) {
+        k.procs[p].slices += 1
+        if k.procs[p].state != .Zombie {
+            k.procs[p].state = .Ready
+            k.procs[p].reply = reply.clone()
+        }
+        return true
+    }
+    if k.procs[p].state != .Blocked { k.blocks += 1 }
+    k.procs[p].state = .Blocked
+    k.procs[p].pending = .Some(move call)
+    false
+}
+
+/// Round-robin until the shell exits or nothing can move (console input wanted).
+pub fn Kernel.run(mut k: Kernel, max_ticks: u64) -> bool {
+    loop (round: u64 = 0) {
+        let moved = false
+        let n = k.procs.len()
+        for p in 0u64..n {
+            if k.procs[0].state == .Zombie { return true }
+            if slice(mut k, p) {
+                moved = true
+                k.ticks += 1
+            }
+        }
+        if !moved || k.ticks >= max_ticks { break false }
+        continue(round + 1)
+    }
+}

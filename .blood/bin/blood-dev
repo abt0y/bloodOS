@@ -1,0 +1,29 @@
+#!/bin/sh
+# Blood dev toolchain dispatch wrapper (blood-dev).
+# Locates the real binary at ../toolchains/v<ver>/blood-dev and execs it.
+self=$0
+case $self in
+  */*) ;;
+  *)
+    oldifs=$IFS
+    IFS=:
+    for d in $PATH; do
+      [ -n "$d" ] || continue
+      if [ -x "$d/$self" ]; then
+        self=$d/$self
+        break
+      fi
+    done
+    IFS=$oldifs
+    ;;
+esac
+here=$(CDPATH= cd -- "$(dirname -- "$self")" && pwd) || {
+  printf 'blood-dev: cannot resolve wrapper location: %s\n' "$0" >&2
+  exit 1
+}
+root=$(dirname -- "$here")
+for cand in "$root"/toolchains/v*/blood-dev; do
+  [ -f "$cand" ] && [ -x "$cand" ] && exec "$cand" "$@"
+done
+printf 'blood-dev: no dev binary found under %s/toolchains\n' "$root" >&2
+exit 1
