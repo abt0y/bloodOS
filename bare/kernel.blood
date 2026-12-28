@@ -1,0 +1,34 @@
+namespace bare
+
+extern service Port {
+    fn outb(port: u16, value: u8) -> () = "outb";
+}
+
+fn put(s: str) -> () needs { Port } {
+    for i in 0u64..s.len() {
+        Port.outb(0x3F8, s.byte(i))
+    }
+}
+
+@export("kmain")
+pub fn kmain() -> () needs { Port } {
+    put("Blood on bare metal\n")
+    let sum: u64 = 0
+    for i in 1u64..101 {
+        sum += i
+    }
+    if sum == 5050 {
+        put("sum 1..100 = 5050, checked by Blood code\n")
+    }
+    let v: Vec<u64> = []
+    for i in 0u64..10000 {
+        v.push(i)
+    }
+    let words: Vec<str> = []
+    for _ in 0u64..100 {
+        words.push("a heap string that is long enough to allocate")
+    }
+    if v.len() == 10000 && v[9999] == 9999 && words.len() == 100 {
+        put("heap works: 10000 numbers and 100 strings\n")
+    }
+}

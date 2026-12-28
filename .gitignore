@@ -1,0 +1,6 @@
+.blood/
+hostos.bin
+boot/out/
+*.o
+*.a
+*.elf
