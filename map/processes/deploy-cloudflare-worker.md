@@ -24,6 +24,7 @@ Staging only the landing page prevents repository source, toolchain files, and l
 2. After checks, deploy only on a push or manual dispatch from `main` (`.github/workflows/deploy-cloudflare-worker.yml:31-47`).
 3. Require the Cloudflare token, account ID, and Worker name (`.github/workflows/deploy-cloudflare-worker.yml:49-60`).
 4. Run `wrangler deploy --name=...`; `wrangler.toml` defines the Static Assets directory and compatibility date (`.github/workflows/deploy-cloudflare-worker.yml:62-70`, `wrangler.toml`).
+5. If Wrangler reports `No access to the specified service`, check the token's **Edit Cloudflare Workers** permission, account scope, and that the Worker belongs to the account in `CLOUDFLARE_ACCOUNT_ID` (`documentation.md`).
 
 ## If you change this
 

@@ -221,9 +221,15 @@ The root `wrangler.toml` configures the Worker for assets-only deployment from
 
 | Name | GitHub setting | Purpose |
 |---|---|---|
-| `CLOUDFLARE_API_TOKEN` | Secret | API token for Worker deployments |
+| `CLOUDFLARE_API_TOKEN` | Secret | API token created with Cloudflare's [**Edit Cloudflare Workers**](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/#api-token) permission and scoped to the deployment account |
 | `CLOUDFLARE_ACCOUNT_ID` | Secret | Cloudflare account ID |
 | `CLOUDFLARE_PAGES_PROJECT` | Repository variable | Worker name (`mainpagegiong`) |
+
+If Wrangler reports `No access to the specified service`, verify that the API
+token has the **Edit Cloudflare Workers** permission, is scoped to the account
+identified by `CLOUDFLARE_ACCOUNT_ID`, and that the `mainpagegiong` Worker is
+in that account. The GitHub preflight only checks that settings are non-empty;
+it cannot validate Cloudflare permissions.
 
 The workflow deliberately stages only the landing page; it does not publish
 the repository, the local `releases/` directory, or app binaries to Cloudflare.
