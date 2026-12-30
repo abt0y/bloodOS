@@ -23,6 +23,6 @@ This map describes the repository without replacing its source files. Source cod
 | Bare-metal demo | `objects/runtime/bare-metal-demo.md`, then `processes/build-bare.md` |
 | Toolchain setup or shell paths | `objects/tooling/toolchain-and-scripts.md`, then the relevant process card |
 | Release instructions | `CONTEXT.md` and the release section in `documentation.md` |
-| Website or Cloudflare deployment | `index.html` and `processes/deploy-cloudflare-pages.md` |
+| Website or Cloudflare deployment | `index.html` and `processes/deploy-cloudflare-worker.md` |
 
 Indexes are generated from card frontmatter. Verify source claims against the cited file before editing; update card citations and regenerate the affected index after source changes.

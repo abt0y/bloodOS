@@ -208,21 +208,22 @@ tools are not installed in this environment.
 This is a summary of the available artifacts, not a verified comparison with a
 previous release. No `CHANGELOG.md` or published release notes were found.
 
-## Cloudflare Pages deployment
+## Cloudflare Workers Static Assets deployment
 
-`.github/workflows/deploy-cloudflare-pages.yml` runs `./verify.sh` and
+`.github/workflows/deploy-cloudflare-worker.yml` runs `./verify.sh` and
 `./neg/run-negative.sh` for pull requests and pushes to `main`. After both pass,
-pushes to `main` deploy only `index.html` to Cloudflare Pages. A manual run can
-deploy from `main`; pull requests do not receive a Cloudflare deployment.
+pushes to `main` deploy only `index.html` to the existing `mainpagegiong` Worker.
+A manual run can deploy from `main`; pull requests do not receive a deployment.
 
-Before deploying, create a Cloudflare Pages project using Direct Upload and set
-its production branch to `main`. Then configure these GitHub Actions values:
+The root `wrangler.toml` configures the Worker for assets-only deployment from
+`dist/`; the workflow passes the configured Worker name from
+`CLOUDFLARE_PAGES_PROJECT`.
 
 | Name | GitHub setting | Purpose |
 |---|---|---|
-| `CLOUDFLARE_API_TOKEN` | Secret | API token with Account / Cloudflare Pages / Edit permission |
+| `CLOUDFLARE_API_TOKEN` | Secret | API token for Worker deployments |
 | `CLOUDFLARE_ACCOUNT_ID` | Secret | Cloudflare account ID |
-| `CLOUDFLARE_PAGES_PROJECT` | Repository variable | Existing Pages project name |
+| `CLOUDFLARE_PAGES_PROJECT` | Repository variable | Worker name (`mainpagegiong`) |
 
 The workflow deliberately stages only the landing page; it does not publish
 the repository, the local `releases/` directory, or app binaries to Cloudflare.

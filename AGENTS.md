@@ -18,7 +18,7 @@ BloodOS is a teaching-scale Blood project; its source directories and shell scri
 |---|---|
 | Change-impact or repository layout | [map/AGENTS.md](map/AGENTS.md) |
 | Edit Blood code | `docs/skill/SKILL.md`; read `blood-demo/AGENTS.md` when editing `blood-demo/` |
-| Edit the landing page or deployment | `index.html`, then [map/processes/deploy-cloudflare-pages.md](map/processes/deploy-cloudflare-pages.md) |
+| Edit the landing page or deployment | `index.html`, then [map/processes/deploy-cloudflare-worker.md](map/processes/deploy-cloudflare-worker.md) |
 | Run project checks | `./verify.sh` |
 | Run the hosted OS | `./run.sh` |
 

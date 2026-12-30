@@ -2,7 +2,7 @@
 # Processes
 
 - [Build bare demo](build-bare.md) - Build and boot the freestanding demo under QEMU. (verified)
-- [Deploy Cloudflare Pages](deploy-cloudflare-pages.md) - Run project checks, then deploy only the landing page to Cloudflare Pages. (stub)
+- [Deploy Cloudflare Worker](deploy-cloudflare-worker.md) - Run project checks, then deploy only the landing page as Worker Static Assets. (stub)
 - [Install Blood toolchain](install-blood-toolchain.md) - Install an upstream Blood compiler release after checksum and archive checks. (verified)
 - [Run negative cases](negative-cases.md) - Generate temporary negative fixtures and verify compiler outcomes. (verified)
 - [Run hosted OS](run-hostos.md) - Build the hosted package and execute the generated binary. (verified)
