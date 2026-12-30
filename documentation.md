@@ -1,8 +1,9 @@
 # Running this project on Arch Linux (Omarchy)
 
-The package holds the Blood 0.0.23 toolchain and four things written in Blood:
-`hostos/` (a small operating system that runs as one program), `blood-demo/`,
-`trial/` and `neg/` (programs the compiler must reject).
+The repository bundles the Blood 0.0.23 toolchain and contains five Blood
+packages: `hostos/` (a small operating system that runs as one program),
+`blood-demo/` and `trial/` (examples), `neg/` (programs the compiler must
+reject), and `bare/` (a freestanding demo).
 
 It was tested on Ubuntu 24.04 with Clang 23.1.7 set up like a system compiler.
 It has **not** been run on a real Arch or Omarchy machine.
@@ -147,6 +148,85 @@ and shows `ok: check`.
 | Results look stale | `BLOOD_NO_VERDICT_CACHE=1 blood test .` |
 
 Build cache is kept in `~/.cache/blood`; it is safe to delete.
+
+## BloodOS 0.0.23 app releases
+
+The workspace contains local copies of these release artifacts under
+`releases/`:
+
+| Platform | Artifact | What it contains |
+|---|---|---|
+| Browser | `bloodos-pwa-0.0.23.zip` | Static PWA: app page, OS simulation, icons, manifest and service worker |
+| Android | `BloodOS-0.0.23.apk` | Android native app package |
+| Android source | `BloodOS-android-src-0.0.23.zip` | Java sources, manifest and `build.sh` |
+
+These are local, untracked files in this checkout. The Git remote has no
+`0.0.23` tag or GitHub release, so a published download URL is **TBD**. No
+publisher checksum file was found; publisher-verified SHA-256 values are
+**TBD** as well. A locally computed hash would not establish publisher
+provenance.
+
+### Install and update the PWA
+
+1. Obtain `bloodos-pwa-0.0.23.zip` from the publisher once a verified download
+   location is available.
+2. Extract the archive and host the included `bloodos-pwa/` directory on an
+   HTTPS static site. For local testing, `localhost` also permits service
+   workers; opening `index.html` directly as a `file://` URL does not.
+3. Visit the site's URL in a browser with PWA support and choose **Install app**
+   or **Add to Home Screen**.
+4. To update, replace the hosted files and reload the app. If the previous
+   cached version remains visible, clear that site's data and reload.
+
+The archive includes a web manifest and a service worker that caches the app's
+static resources for offline use after the first successful load.
+
+### Install and update Android
+
+1. Obtain `BloodOS-0.0.23.apk` from a verified publisher location when available.
+2. Transfer it to the Android device, open it, and approve installation from the
+   selected source if Android requests permission to install unknown apps.
+3. Install a later APK over the existing app only when it has the same signing
+   certificate. If Android reports a signature conflict, back up any needed
+   data, uninstall the older app, and install the new APK; uninstalling can
+   remove app data.
+
+The accompanying source archive's `AndroidManifest.xml` declares package
+`com.bloodos`, minimum API 23 (Android 6.0), and target API 34. Its `build.sh`
+requires a JDK, Android platform `android.jar`, `aapt`, `dalvik-exchange`,
+`zipalign`, and `apksigner`; it is not a Gradle project. These source settings
+are not independently confirmed against the APK because Android SDK inspection
+tools are not installed in this environment.
+
+### 0.0.23 artifact summary
+
+- The PWA archive provides an installable browser shell for the hosted OS, with
+  offline static-asset caching.
+- The Android archive contains a native Java app with command entry and
+  interrupt/end-of-input controls.
+
+This is a summary of the available artifacts, not a verified comparison with a
+previous release. No `CHANGELOG.md` or published release notes were found.
+
+## Cloudflare Pages deployment
+
+`.github/workflows/deploy-cloudflare-pages.yml` runs `./verify.sh` and
+`./neg/run-negative.sh` for pull requests and pushes to `main`. After both pass,
+pushes to `main` deploy only `index.html` to Cloudflare Pages. A manual run can
+deploy from `main`; pull requests do not receive a Cloudflare deployment.
+
+Before deploying, create a Cloudflare Pages project using Direct Upload and set
+its production branch to `main`. Then configure these GitHub Actions values:
+
+| Name | GitHub setting | Purpose |
+|---|---|---|
+| `CLOUDFLARE_API_TOKEN` | Secret | API token with Account / Cloudflare Pages / Edit permission |
+| `CLOUDFLARE_ACCOUNT_ID` | Secret | Cloudflare account ID |
+| `CLOUDFLARE_PAGES_PROJECT` | Repository variable | Existing Pages project name |
+
+The workflow deliberately stages only the landing page; it does not publish
+the repository, the local `releases/` directory, or app binaries to Cloudflare.
+The page's release links point to the GitHub Releases page.
 
 ## What changed from the original archive
 

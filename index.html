@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BloodOS — A tiny hosted OS written in Blood</title>
+  <meta name="description" content="BloodOS is a teaching-scale operating system written entirely in the Blood programming language. Shell, processes, pipes and an in-memory filesystem — all in one program." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a0b;
+      --surface: #141416;
+      --border: #27272a;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --accent: #ef4444;
+      --accent-dim: #7f1d1d;
+      --green: #22c55e;
+      --blue: #3b82f6;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Header */
+    header {
+      padding: 1.25rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: rgba(10, 10, 11, 0.85);
+      backdrop-filter: blur(12px);
+      z-index: 50;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 600;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .logo-mark {
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1.1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: all 0.15s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #dc2626;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--muted);
+      color: var(--text);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 5rem 0 4rem;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .badge span {
+      width: 6px;
+      height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 6vw, 3.6rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      margin-bottom: 1.25rem;
+    }
+
+    h1 .accent {
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 540px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Terminal */
+    .terminal {
+      margin: 3.5rem auto 0;
+      max-width: 680px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      text-align: left;
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      background: #1c1c1f;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .dot.r { background: #ef4444; }
+    .dot.y { background: #eab308; }
+    .dot.g { background: #22c55e; }
+
+    .terminal-title {
+      margin-left: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .terminal-body {
+      padding: 1.25rem 1.35rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.85rem;
+      line-height: 1.7;
+      color: #e4e4e7;
+    }
+
+    .prompt {
+      color: var(--accent);
+    }
+
+    .cmd {
+      color: #fafafa;
+    }
+
+    .out {
+      color: #a1a1aa;
+    }
+
+    .highlight {
+      color: var(--green);
+    }
+
+    /* Features */
+    .section {
+      padding: 4.5rem 0;
+    }
+
+    .section-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.5rem;
+      text-align: center;
+    }
+
+    .section-sub {
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 3rem;
+      font-size: 1.05rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: border-color 0.15s;
+    }
+
+    .card:hover {
+      border-color: #3f3f46;
+    }
+
+    .card-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .release-card p + p {
+      margin-top: 0.75rem;
+    }
+
+    .release-card .btn {
+      margin-top: 1rem;
+    }
+
+    /* Quick start */
+    .code-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 1.5rem;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.7rem 1.1rem;
+      background: #1c1c1f;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .code-body {
+      padding: 1.25rem 1.35rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.85rem;
+      line-height: 1.75;
+      overflow-x: auto;
+    }
+
+    .code-body .comment {
+      color: #71717a;
+    }
+
+    .code-body .cmd {
+      color: #fafafa;
+    }
+
+    /* Limits */
+    .limits {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem 2rem;
+    }
+
+    .limits h3 {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      color: var(--accent);
+    }
+
+    .limits ul {
+      list-style: none;
+    }
+
+    .limits li {
+      padding: 0.35rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      padding-left: 1.4rem;
+      position: relative;
+    }
+
+    .limits li::before {
+      content: "–";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+
+    /* CTA */
+    .cta {
+      text-align: center;
+      padding: 5rem 0 4rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .cta h2 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.75rem;
+    }
+
+    .cta p {
+      color: var(--muted);
+      margin-bottom: 2rem;
+      font-size: 1.05rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    footer a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      color: var(--text);
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 3.5rem 0 3rem;
+      }
+      .nav-links a:not(.btn) {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="logo">
+        <div class="logo-mark">B</div>
+        BloodOS
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#start">Quick start</a>
+        <a href="#releases">Releases</a>
+        <a href="https://github.com/abt0y/bloodOS" class="btn btn-primary">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <div class="badge"><span></span> Written in Blood 0.0.23</div>
+      <h1>A tiny operating system<br><span class="accent">written in Blood</span></h1>
+      <p class="hero-sub">
+        Shell, processes, pipes and an in-memory filesystem — all inside one program.
+        Teaching-scale. Honest about its limits. Ready to explore.
+      </p>
+      <div class="hero-actions">
+        <a href="https://github.com/abt0y/bloodOS" class="btn btn-primary">View on GitHub →</a>
+        <a href="#start" class="btn btn-ghost">Get started</a>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="dot r"></div>
+          <div class="dot y"></div>
+          <div class="dot g"></div>
+          <span class="terminal-title">hostos — BloodOS</span>
+        </div>
+        <div class="terminal-body">
+          <div><span class="prompt">hostos$</span> <span class="cmd">mkdir /home && cd /home</span></div>
+          <div><span class="prompt">hostos$</span> <span class="cmd">echo "hello hosted world" > a.txt</span></div>
+          <div><span class="prompt">hostos$</span> <span class="cmd">cat a.txt | grep hello | upper</span></div>
+          <div class="highlight">HELLO HOSTED WORLD</div>
+          <div><span class="prompt">hostos$</span> <span class="cmd">spin &</span></div>
+          <div class="out">[bg] 14</div>
+          <div><span class="prompt">hostos$</span> <span class="cmd">ps</span></div>
+          <div class="out">PID  PPID  STATE    SLICES  CMD<br>1    0     blocked  72      sh<br>14   1     ready    5       spin</div>
+          <div><span class="prompt">hostos$</span> <span class="cmd">_</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="features">
+      <h2 class="section-title">What’s inside</h2>
+      <p class="section-sub">A complete miniature process model in pure Blood</p>
+      <div class="grid">
+        <div class="card">
+          <div class="card-icon">⚙️</div>
+          <h3>Kernel</h3>
+          <p>Round-robin scheduler, process table, blocking &amp; wakeup, exit/wait/kill, pipes and syscalls.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📁</div>
+          <h3>VFS</h3>
+          <p>Simple in-memory filesystem. Create directories, write files, redirect output — it all works.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">💻</div>
+          <h3>Shell</h3>
+          <p>Pipes, redirection, background jobs, quotes. Familiar enough to feel real, small enough to read.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🧪</div>
+          <h3>Tests</h3>
+          <p>Nine focused tests cover the scheduler, pipes, filesystem and shell. Run them with one command.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🩸</div>
+          <h3>Pure Blood</h3>
+          <p>No C, no assembly in the OS itself. Shows what the new language can already do at 0.0.23.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📖</div>
+          <h3>Readable</h3>
+          <p>Intentionally small. Open the source and you can understand the whole process model in an afternoon.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="releases">
+      <h2 class="section-title">BloodOS 0.0.23 releases</h2>
+      <p class="section-sub">
+        The hosted OS is available as an offline-capable browser app and a native Android app.
+        Find published assets on GitHub Releases; if an asset is not listed there, it has not been published.
+      </p>
+
+      <div class="grid">
+        <article class="card release-card">
+          <div class="card-icon" aria-hidden="true">🌐</div>
+          <h3>Progressive Web App</h3>
+          <p><code>bloodos-pwa-0.0.23.zip</code> — a static browser build with an install manifest and offline asset cache.</p>
+          <p><strong>Install:</strong> Extract the archive, serve its <code>bloodos-pwa/</code> folder over HTTPS (or <code>localhost</code> for testing), then choose Install app or Add to Home Screen in a compatible browser.</p>
+          <p><strong>Update:</strong> Replace the hosted files and reload. Clear the site's stored data if an older cached version remains.</p>
+          <a href="https://github.com/abt0y/bloodOS/releases" class="btn btn-ghost">GitHub Releases</a>
+        </article>
+
+        <article class="card release-card">
+          <div class="card-icon" aria-hidden="true">📱</div>
+          <h3>Android native app</h3>
+          <p><code>BloodOS-0.0.23.apk</code> — a native command-driven BloodOS app.</p>
+          <p><strong>Install:</strong> Download the APK from GitHub Releases and open it on Android. Allow installs from that source if Android prompts you.</p>
+          <p><strong>Update:</strong> Install over an existing copy when the signing certificate matches. If Android reports a signature conflict, uninstall the old build first; this may remove app data.</p>
+          <p>The accompanying source manifest declares Android 6.0+ (API 23); confirm APK-specific compatibility in its release details.</p>
+          <a href="https://github.com/abt0y/bloodOS/releases" class="btn btn-ghost">GitHub Releases</a>
+        </article>
+      </div>
+
+      <p class="section-sub">
+        0.0.23 packages the hosted OS for browser and Android use. Check each release entry for publisher-provided checksums and signing information; no asset URL or checksum is assumed here.
+      </p>
+    </section>
+
+    <section class="section container" id="start">
+      <h2 class="section-title">Quick start</h2>
+      <p class="section-sub">Arch / Omarchy (or any modern Linux with Clang)</p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span>terminal</span>
+        </div>
+        <div class="code-body">
+          <span class="comment"># Install dependencies</span><br>
+          <span class="cmd">sudo pacman -S --needed clang lld</span><br><br>
+          <span class="comment"># Clone &amp; enter</span><br>
+          <span class="cmd">git clone https://github.com/abt0y/bloodOS.git</span><br>
+          <span class="cmd">cd bloodOS</span><br><br>
+          <span class="comment"># Verify everything</span><br>
+          <span class="cmd">./verify.sh</span><br><br>
+          <span class="comment"># Launch the OS</span><br>
+          <span class="cmd">./run.sh</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container">
+      <div class="limits">
+        <h3>Honest limits</h3>
+        <ul>
+          <li>Userspace only — not bootable, no hardware drivers</li>
+          <li>No memory protection between processes</li>
+          <li>Filesystem lives entirely in memory (gone on exit)</li>
+          <li>Programs are compiled into the kernel binary</li>
+          <li>Blood itself is still early pre-alpha</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="cta container">
+      <h2>Ready to explore?</h2>
+      <p>Clone the repo, run the shell, and read the source.<br>It’s small enough to understand.</p>
+      <a href="https://github.com/abt0y/bloodOS" class="btn btn-primary">Open on GitHub →</a>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>
+        BloodOS · written in <a href="https://github.com/anomalyco/blood">Blood</a> ·
+        <a href="https://github.com/abt0y/bloodOS">GitHub</a>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

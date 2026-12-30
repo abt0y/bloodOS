@@ -91,10 +91,36 @@ If it reports **emulation**, install `qemu-user` and the scripts will handle the
 
 ---
 
+## Browser and Android releases
+
+The `0.0.23` app bundles are:
+
+- **PWA:** `bloodos-pwa-0.0.23.zip` — static browser app with an install manifest and
+  service worker. Extract it and serve the `bloodos-pwa/` directory from HTTPS
+  (or `localhost` for testing), then open it in a compatible browser and choose
+  **Install app** / **Add to Home Screen**. To update, replace the hosted files
+  and reload; clear the site's stored data if an older cached copy remains.
+- **Android:** `BloodOS-0.0.23.apk` — native Android app. Download the APK from
+  the publisher's release location, open it on the device, and approve
+  installation from that source if Android asks. Updates require the same
+  signing certificate; if Android rejects an update as incompatible, back up
+  anything needed and uninstall the previous build before installing.
+
+The files are present in the local `releases/` folder, but that folder is
+untracked. No public `0.0.23` release or tag was found, so published download
+URLs and publisher-verified SHA-256 checksums are **TBD**. The included Android
+source manifest declares API 23 minimum and API 34 target; the APK's own SDK
+metadata could not be independently inspected here. See
+[the detailed release notes](documentation.md#bloodos-0023-app-releases).
+
+---
+
 ## Project layout
 
 ```
 bloodOS/
+├── AGENTS.md         # Agent routing
+├── map/              # ICM system map and change-impact index
 ├── hostos/           # The hosted OS itself
 │   ├── kernel.blood
 │   ├── vfs.blood
@@ -106,6 +132,7 @@ bloodOS/
 ├── trial/            # Additional example code
 ├── neg/              # Negative tests (compiler must reject)
 ├── scripts/          # Environment helpers
+├── .github/          # Agent skill and CI workflows
 ├── .blood/           # Bundled Blood 0.0.23 toolchain
 ├── verify.sh         # Run all checks
 ├── run.sh            # Launch hostos
@@ -185,6 +212,7 @@ Do not use BloodOS or Blood for production work.
 - [Blood language](https://github.com/anomalyco/blood)
 - [This repository](https://github.com/abt0y/bloodOS)
 - Detailed setup: [documentation.md](documentation.md)
+- Repository map: [map/AGENTS.md](map/AGENTS.md)
 - Original testing notes: [TESTING-REPORT.md](TESTING-REPORT.md)
 
 ```sh
